@@ -25,7 +25,7 @@ export function HeroSection() {
       <div className="max-w-4xl mx-auto text-center">
         <div className="mb-6">
           <Badge variant="secondary" className="mb-4">
-            Available for New Opportunities
+            Chief Product Officer at AgencyKPI
           </Badge>
         </div>
         

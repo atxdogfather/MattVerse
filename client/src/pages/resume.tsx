@@ -41,6 +41,20 @@ const talents = [
 
 const experiences = [
   {
+    company: "AgencyKPI",
+    position: "Chief Product Officer", 
+    startDate: "2022",
+    endDate: undefined,
+    location: "Austin, TX",
+    description: "Leading product expansion for InsurTech business intelligence platform serving insurance networks, independent agencies and insurers. Platform consolidates data from carriers and agency management systems into interactive dashboards.",
+    achievements: [
+      "Leading product development for platform serving 100+ carriers and wholesalers",
+      "Partnering with the 9 largest management systems on the market",
+      "Implementing consolidated platform strategy leveraging Databricks and Sigma for interactive embedded analytics",
+      "Driving development of tools reporting up to 70% time-savings on submissions and 95% time-savings in M&A data gathering"
+    ]
+  },
+  {
     company: "Digital Turbine",
     position: "Chief Product Officer",
     startDate: "06/19",

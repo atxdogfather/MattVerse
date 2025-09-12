@@ -28,6 +28,20 @@ const portfolioStats = [
 
 const detailedProjects = [
   {
+    title: "AgencyKPI InsurTech Platform",
+    company: "AgencyKPI",
+    period: "2022-Present",
+    description: "Leading product expansion for business intelligence platform that serves insurance networks, independent agencies and insurers, consolidating data from carriers and agency management systems.",
+    impact: [
+      "Built platform serving 100+ carriers and wholesalers",
+      "Partnered with 9 largest management systems on the market",
+      "Implemented Databricks and Sigma for interactive embedded analytics",
+      "Achieved up to 70% time-savings on submissions and 95% on M&A data gathering"
+    ],
+    technologies: ["Business Intelligence", "Data Analytics", "Databricks", "Sigma", "InsurTech"],
+    link: "https://www.agencykpi.com"
+  },
+  {
     title: "Samsung Media Hub Launch",
     company: "Samsung",
     period: "2010-2011",

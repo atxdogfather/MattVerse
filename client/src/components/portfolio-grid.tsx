@@ -16,6 +16,19 @@ interface PortfolioItem {
 //todo: remove mock functionality - replace with real data from backend
 const portfolioData: PortfolioItem[] = [
   {
+    company: "AgencyKPI",
+    role: "Chief Product Officer",
+    period: "2022 – Present",
+    description: "Leading product expansion for InsurTech business intelligence platform serving insurance networks and agencies. Platform consolidates data from carriers into interactive dashboards.",
+    achievements: [
+      "Leading product development for platform serving 100+ carriers",
+      "Partnering with 9 largest management systems on market",
+      "Implementing consolidated platform strategy with Databricks and Sigma",
+      "Driving tools with up to 70% time-savings on submissions"
+    ],
+    metrics: "$19.5M Funded"
+  },
+  {
     company: "Digital Turbine",
     role: "Chief Product Officer",
     period: "06/19 – 5/20",
