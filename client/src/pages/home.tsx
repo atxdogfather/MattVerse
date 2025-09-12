@@ -1,5 +1,6 @@
 import { HeroSection } from "@/components/hero-section"
 import { PortfolioGrid } from "@/components/portfolio-grid"
+import { LatestBlogPosts } from "@/components/latest-blog-posts"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -70,6 +71,8 @@ export default function Home() {
       </section>
       
       <PortfolioGrid />
+      
+      <LatestBlogPosts />
       
       {/* Call to Action */}
       <section className="py-16 bg-primary/5">
