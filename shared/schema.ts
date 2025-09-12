@@ -1,0 +1,88 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, timestamp, integer } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Resume/Profile data
+export const profile = pgTable("profile", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  title: text("title").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  linkedinUrl: text("linkedin_url"),
+  summary: text("summary").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Work experience
+export const experiences = pgTable("experiences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  company: text("company").notNull(),
+  position: text("position").notNull(),
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date"),
+  location: text("location"),
+  description: text("description").notNull(),
+  achievements: text("achievements").array(),
+  orderIndex: integer("order_index").notNull().default(0),
+});
+
+// Content (blog posts, documents, presentations)
+export const content = pgTable("content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  type: text("type").notNull(), // 'blog', 'document', 'presentation'
+  content: text("content").notNull(),
+  excerpt: text("excerpt"),
+  tags: text("tags").array(),
+  published: text("published").notNull().default('false'),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Job hunt tracking
+export const jobApplications = pgTable("job_applications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  company: text("company").notNull(),
+  position: text("position").notNull(),
+  status: text("status").notNull(), // 'applied', 'screening', 'interview', 'offer', 'rejected', 'declined'
+  applicationDate: timestamp("application_date").notNull(),
+  followUpDate: timestamp("follow_up_date"),
+  notes: text("notes"),
+  jobUrl: text("job_url"),
+  salary: text("salary"),
+  contactPerson: text("contact_person"),
+  contactEmail: text("contact_email"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Chat conversations with AI
+export const conversations = pgTable("conversations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  messages: text("messages").array(), // JSON stringified messages
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Zod schemas
+export const insertProfileSchema = createInsertSchema(profile).omit({ id: true, updatedAt: true });
+export const insertExperienceSchema = createInsertSchema(experiences).omit({ id: true });
+export const insertContentSchema = createInsertSchema(content).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true, createdAt: true, updatedAt: true });
+
+// Types
+export type Profile = typeof profile.$inferSelect;
+export type InsertProfile = z.infer<typeof insertProfileSchema>;
+export type Experience = typeof experiences.$inferSelect;
+export type InsertExperience = z.infer<typeof insertExperienceSchema>;
+export type Content = typeof content.$inferSelect;
+export type InsertContent = z.infer<typeof insertContentSchema>;
+export type JobApplication = typeof jobApplications.$inferSelect;
+export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
+export type Conversation = typeof conversations.$inferSelect;
+export type InsertConversation = z.infer<typeof insertConversationSchema>;
