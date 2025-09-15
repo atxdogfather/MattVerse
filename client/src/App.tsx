@@ -14,6 +14,7 @@ import Resume from "@/pages/resume";
 import Portfolio from "@/pages/portfolio";
 import Blog from "@/pages/blog";
 import Chat from "@/pages/chat";
+import Innovation from "@/pages/innovation";
 import Jobs from "@/pages/jobs";
 import NotFound from "@/pages/not-found";
 
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/portfolio" component={Portfolio} />
       <Route path="/blog" component={Blog} />
       <Route path="/chat" component={Chat} />
+      <Route path="/innovation" component={Innovation} />
       <Route path="/admin/jobs" component={Jobs} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />

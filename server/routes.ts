@@ -1,13 +1,150 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { insertContentSchema, insertJobApplicationSchema } from "@shared/schema";
+import { ZodError } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Auth middleware
+  await setupAuth(app);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      // If auth is disabled, return a mock user
+      if (!process.env.REPLIT_DOMAINS || !process.env.REPL_ID) {
+        return res.json({
+          id: 'dev-user',
+          email: 'dev@example.com',
+          firstName: 'Dev',
+          lastName: 'User',
+          profileImageUrl: null
+        });
+      }
+      
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Content routes
+  app.get('/api/content', async (req, res) => {
+    try {
+      const content = await storage.getContent();
+      res.json(content);
+    } catch (error) {
+      console.error("Error fetching content:", error);
+      res.status(500).json({ message: "Failed to fetch content" });
+    }
+  });
+
+  app.post('/api/content', isAuthenticated, async (req: any, res) => {
+    try {
+      // Validate request body
+      const validatedData = insertContentSchema.parse(req.body);
+      const content = await storage.createContent(validatedData);
+      res.json(content);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: error.errors 
+        });
+      }
+      console.error("Error creating content:", error);
+      res.status(500).json({ message: "Failed to create content" });
+    }
+  });
+
+  app.put('/api/content/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      // Validate request body (partial update)
+      const validatedData = insertContentSchema.partial().parse(req.body);
+      const content = await storage.updateContent(req.params.id, validatedData);
+      res.json(content);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: error.errors 
+        });
+      }
+      console.error("Error updating content:", error);
+      res.status(500).json({ message: "Failed to update content" });
+    }
+  });
+
+  app.delete('/api/content/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.deleteContent(req.params.id);
+      res.json({ message: "Content deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting content:", error);
+      res.status(500).json({ message: "Failed to delete content" });
+    }
+  });
+
+  // Job application routes (admin only)
+  app.get('/api/admin/jobs', isAuthenticated, async (req: any, res) => {
+    try {
+      const jobs = await storage.getJobApplications();
+      res.json(jobs);
+    } catch (error) {
+      console.error("Error fetching job applications:", error);
+      res.status(500).json({ message: "Failed to fetch job applications" });
+    }
+  });
+
+  app.post('/api/admin/jobs', isAuthenticated, async (req: any, res) => {
+    try {
+      // Validate request body
+      const validatedData = insertJobApplicationSchema.parse(req.body);
+      const job = await storage.createJobApplication(validatedData);
+      res.json(job);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: error.errors 
+        });
+      }
+      console.error("Error creating job application:", error);
+      res.status(500).json({ message: "Failed to create job application" });
+    }
+  });
+
+  app.put('/api/admin/jobs/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      // Validate request body (partial update)
+      const validatedData = insertJobApplicationSchema.partial().parse(req.body);
+      const job = await storage.updateJobApplication(req.params.id, validatedData);
+      res.json(job);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: error.errors 
+        });
+      }
+      console.error("Error updating job application:", error);
+      res.status(500).json({ message: "Failed to update job application" });
+    }
+  });
+
+  app.delete('/api/admin/jobs/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.deleteJobApplication(req.params.id);
+      res.json({ message: "Job application deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting job application:", error);
+      res.status(500).json({ message: "Failed to delete job application" });
+    }
+  });
 
   const httpServer = createServer(app);
 

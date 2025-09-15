@@ -34,11 +34,11 @@ export function HeroSection() {
         </h1>
         
         <h2 className="text-xl md:text-2xl text-muted-foreground mb-8 font-medium">
-          Software Product Development & Operations Executive
+          Building the Future of InsurTech & Product Innovation
         </h2>
         
         <p className="text-lg text-muted-foreground mb-12 max-w-3xl mx-auto leading-relaxed">
-          Innovative and analytical product development leader offering expertise in the creation and execution of product mission, strategy, and roadmap. Known for leveraging lean methodologies to deliver high performance, disruptive consumer applications.
+          Currently leading product expansion at AgencyKPI, building business intelligence platforms that transform how insurance networks operate. Passionate about sharing insights on product strategy, AI experimentation, and scaling technology teams through transparent, iterative development.
         </p>
         
         <div className="flex flex-wrap justify-center gap-4 mb-12">

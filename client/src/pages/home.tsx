@@ -4,7 +4,7 @@ import { LatestBlogPosts } from "@/components/latest-blog-posts"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { MessageSquare, FileText, Calendar, ArrowRight } from "lucide-react"
+import { MessageSquare, FileText, Lightbulb, ArrowRight } from "lucide-react"
 import { Link } from "wouter"
 
 export default function Home() {
@@ -24,10 +24,10 @@ export default function Home() {
       color: "bg-green-50 dark:bg-green-950 text-green-700 dark:text-green-300"
     },
     {
-      title: "Job Tracker",
-      description: "Track current job applications and opportunities",
-      icon: Calendar,
-      href: "/admin/jobs",
+      title: "Innovation Lab",
+      description: "Explore current projects, experiments, and strategic insights",
+      icon: Lightbulb,
+      href: "/innovation",
       color: "bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300"
     }
   ]
@@ -40,9 +40,9 @@ export default function Home() {
       <section className="py-16 bg-muted/30">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-12">
-            <h2 className="text-2xl font-bold mb-4">Quick Actions</h2>
+            <h2 className="text-2xl font-bold mb-4">Explore & Connect</h2>
             <p className="text-muted-foreground">
-              Explore my professional profile and track opportunities
+              Discover insights, innovations, and connect with my work
             </p>
           </div>
           
@@ -77,9 +77,9 @@ export default function Home() {
       {/* Call to Action */}
       <section className="py-16 bg-primary/5">
         <div className="max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-3xl font-bold mb-4">Ready to Connect?</h2>
+          <h2 className="text-3xl font-bold mb-4">Let's Build Together</h2>
           <p className="text-lg text-muted-foreground mb-8">
-            I'm always interested in discussing new opportunities and innovative product challenges.
+            Always excited to discuss product strategy, share insights, and collaborate on innovative challenges that shape the future of technology.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link href="/chat">
