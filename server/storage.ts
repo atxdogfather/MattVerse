@@ -45,10 +45,11 @@ export class MemStorage implements IStorage {
 
   async upsertUser(userData: UpsertUser): Promise<User> {
     const now = new Date();
-    const existingUser = this.users.get(userData.id!);
+    const userId = userData.id || randomUUID();
+    const existingUser = this.users.get(userId);
     
     const user: User = {
-      id: userData.id || randomUUID(),
+      id: userId,
       email: userData.email ?? null,
       firstName: userData.firstName ?? null,
       lastName: userData.lastName ?? null,

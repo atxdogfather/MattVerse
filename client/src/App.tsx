@@ -16,6 +16,8 @@ import Blog from "@/pages/blog";
 import Chat from "@/pages/chat";
 import Innovation from "@/pages/innovation";
 import Jobs from "@/pages/jobs";
+import ContentManager from "@/pages/admin/content";
+import Settings from "@/pages/admin/settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -28,6 +30,8 @@ function Router() {
       <Route path="/chat" component={Chat} />
       <Route path="/innovation" component={Innovation} />
       <Route path="/admin/jobs" component={Jobs} />
+      <Route path="/admin/content" component={ContentManager} />
+      <Route path="/admin/settings" component={Settings} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>

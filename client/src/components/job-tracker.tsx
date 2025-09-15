@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useQuery, useMutation } from "@tanstack/react-query"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -7,21 +8,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
-import { CalendarDays, Plus, ExternalLink, Phone, Mail } from "lucide-react"
-
-interface JobApplication {
-  id: string
-  company: string
-  position: string
-  status: 'applied' | 'screening' | 'interview' | 'offer' | 'rejected' | 'declined'
-  applicationDate: string
-  followUpDate?: string
-  notes?: string
-  jobUrl?: string
-  salary?: string
-  contactPerson?: string
-  contactEmail?: string
-}
+import { CalendarDays, Plus, ExternalLink, Mail } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
+import { apiRequest, queryClient } from "@/lib/queryClient"
+import { JobApplication, InsertJobApplication } from "@shared/schema"
 
 const statusColors = {
   applied: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
@@ -30,80 +20,110 @@ const statusColors = {
   offer: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
   rejected: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
   declined: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300'
-}
+} as const
 
-//todo: remove mock functionality - replace with real data from backend
-const mockApplications: JobApplication[] = [
-  {
-    id: '1',
-    company: 'TechCorp Inc.',
-    position: 'Senior Product Manager',
-    status: 'interview',
-    applicationDate: '2025-01-10',
-    followUpDate: '2025-01-15',
-    notes: 'Really excited about this opportunity. Team seems great.',
-    jobUrl: 'https://example.com/job/1',
-    salary: '$140k-160k',
-    contactPerson: 'Sarah Johnson',
-    contactEmail: 'sarah@techcorp.com'
-  },
-  {
-    id: '2',
-    company: 'Startup Dynamics',
-    position: 'VP of Product',
-    status: 'screening',
-    applicationDate: '2025-01-08',
-    notes: 'Early stage startup, equity heavy compensation.',
-    salary: '$120k + equity'
-  },
-  {
-    id: '3',
-    company: 'Enterprise Solutions',
-    position: 'Chief Product Officer',
-    status: 'applied',
-    applicationDate: '2025-01-05',
-    jobUrl: 'https://example.com/job/3',
-    salary: '$180k-220k'
-  }
-]
+type JobStatus = keyof typeof statusColors
 
 export function JobTracker() {
-  const [applications, setApplications] = useState<JobApplication[]>(mockApplications)
+  const { toast } = useToast()
   const [isAddingNew, setIsAddingNew] = useState(false)
-  const [newApplication, setNewApplication] = useState<Partial<JobApplication>>({
+  const [newApplication, setNewApplication] = useState<Partial<InsertJobApplication>>({
     status: 'applied'
+  })
+
+  // Fetch job applications from backend
+  const { 
+    data: applications = [], 
+    isLoading, 
+    error,
+    refetch 
+  } = useQuery<JobApplication[]>({
+    queryKey: ['/api/admin/jobs'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/jobs', {
+        credentials: 'include',
+      })
+      if (!response.ok) {
+        throw new Error(`Failed to fetch job applications: ${response.status}`)
+      }
+      return response.json()
+    }
+  })
+
+  // Create new job application mutation
+  const createMutation = useMutation({
+    mutationFn: async (data: InsertJobApplication) => {
+      const response = await apiRequest('POST', '/api/admin/jobs', data)
+      return response.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/jobs'] })
+      toast({
+        title: "Application Added",
+        description: "Job application has been successfully added to your tracker.",
+      })
+      setIsAddingNew(false)
+      setNewApplication({ status: 'applied' })
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: `Failed to add job application: ${error.message}`,
+        variant: "destructive",
+      })
+    }
+  })
+
+  // Update job application status mutation
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string, data: Partial<InsertJobApplication> }) => {
+      const response = await apiRequest('PUT', `/api/admin/jobs/${id}`, data)
+      return response.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/jobs'] })
+      toast({
+        title: "Application Updated",
+        description: "Job application status has been updated.",
+      })
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: `Failed to update job application: ${error.message}`,
+        variant: "destructive",
+      })
+    }
   })
 
   const handleAddApplication = () => {
     if (!newApplication.company || !newApplication.position) return
 
-    const application: JobApplication = {
-      id: Date.now().toString(),
+    const applicationData: InsertJobApplication = {
       company: newApplication.company,
       position: newApplication.position,
-      status: newApplication.status as JobApplication['status'],
-      applicationDate: newApplication.applicationDate || new Date().toISOString().split('T')[0],
-      followUpDate: newApplication.followUpDate,
-      notes: newApplication.notes,
-      jobUrl: newApplication.jobUrl,
-      salary: newApplication.salary,
-      contactPerson: newApplication.contactPerson,
-      contactEmail: newApplication.contactEmail
+      status: newApplication.status || 'applied',
+      applicationDate: newApplication.applicationDate 
+        ? new Date(newApplication.applicationDate) 
+        : new Date(),
+      followUpDate: newApplication.followUpDate 
+        ? new Date(newApplication.followUpDate) 
+        : undefined,
+      notes: newApplication.notes || null,
+      jobUrl: newApplication.jobUrl || null,
+      salary: newApplication.salary || null,
+      contactPerson: newApplication.contactPerson || null,
+      contactEmail: newApplication.contactEmail || null
     }
 
-    setApplications(prev => [application, ...prev])
-    setNewApplication({ status: 'applied' })
-    setIsAddingNew(false)
-    console.log('Added new job application:', application)
+    createMutation.mutate(applicationData)
   }
 
-  const handleStatusChange = (id: string, newStatus: JobApplication['status']) => {
-    setApplications(prev => 
-      prev.map(app => 
-        app.id === id ? { ...app, status: newStatus } : app
-      )
-    )
-    console.log(`Status changed for ${id}: ${newStatus}`)
+  const handleStatusChange = (id: string, newStatus: string) => {
+    updateMutation.mutate({ 
+      id, 
+      data: { status: newStatus } 
+    })
   }
 
   const getStatusBadge = (status: JobApplication['status']) => {
@@ -114,6 +134,54 @@ export function JobTracker() {
       >
         {status.charAt(0).toUpperCase() + status.slice(1)}
       </Badge>
+    )
+  }
+
+  // Loading skeleton component
+  const LoadingSkeleton = () => (
+    <Card>
+      <CardHeader>
+        <div className="flex justify-between items-start">
+          <div className="space-y-2">
+            <div className="h-5 bg-muted rounded w-48 animate-pulse" />
+            <div className="h-4 bg-muted rounded w-32 animate-pulse" />
+          </div>
+          <div className="flex gap-2">
+            <div className="h-6 bg-muted rounded w-16 animate-pulse" />
+            <div className="h-9 bg-muted rounded w-32 animate-pulse" />
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-1">
+            <div className="h-4 bg-muted rounded w-16 animate-pulse" />
+            <div className="h-4 bg-muted rounded w-24 animate-pulse" />
+          </div>
+          <div className="space-y-1">
+            <div className="h-4 bg-muted rounded w-12 animate-pulse" />
+            <div className="h-4 bg-muted rounded w-20 animate-pulse" />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        <Card className="text-center py-12">
+          <CardContent>
+            <p className="text-destructive mb-4">
+              Failed to load job applications: {error.message}
+            </p>
+            <Button onClick={() => refetch()} variant="outline">
+              Try Again
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     )
   }
 
@@ -210,8 +278,9 @@ export function JobTracker() {
                 onClick={handleAddApplication}
                 className="w-full"
                 data-testid="button-save-application"
+                disabled={createMutation.isPending}
               >
-                Add Application
+                {createMutation.isPending ? 'Adding...' : 'Add Application'}
               </Button>
             </div>
           </DialogContent>
@@ -219,7 +288,13 @@ export function JobTracker() {
       </div>
 
       <div className="grid gap-4">
-        {applications.map((app) => (
+        {isLoading ? (
+          // Show loading skeletons
+          Array.from({ length: 3 }).map((_, index) => (
+            <LoadingSkeleton key={index} />
+          ))
+        ) : applications.length > 0 ? (
+          applications.map((app) => (
           <Card key={app.id} data-testid={`card-application-${app.id}`}>
             <CardHeader>
               <div className="flex justify-between items-start">
@@ -231,7 +306,8 @@ export function JobTracker() {
                   {getStatusBadge(app.status)}
                   <Select 
                     value={app.status} 
-                    onValueChange={(value) => handleStatusChange(app.id, value as JobApplication['status'])}
+                    onValueChange={(value) => handleStatusChange(app.id, value)}
+                    disabled={updateMutation.isPending}
                   >
                     <SelectTrigger className="w-32" data-testid={`select-status-${app.id}`}>
                       <SelectValue />
@@ -312,9 +388,8 @@ export function JobTracker() {
               </div>
             </CardContent>
           </Card>
-        ))}
-        
-        {applications.length === 0 && (
+        ))
+        ) : (
           <Card className="text-center py-12">
             <CardContent>
               <p className="text-muted-foreground mb-4">No job applications tracked yet.</p>

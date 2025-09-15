@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
 import { insertContentSchema, insertJobApplicationSchema } from "@shared/schema";
 import { ZodError } from "zod";
 
@@ -43,7 +43,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/content', isAuthenticated, async (req: any, res) => {
+  app.post('/api/content', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       // Validate request body
       const validatedData = insertContentSchema.parse(req.body);
@@ -61,7 +61,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/content/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/content/:id', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       // Validate request body (partial update)
       const validatedData = insertContentSchema.partial().parse(req.body);
@@ -79,7 +79,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/content/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/content/:id', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       await storage.deleteContent(req.params.id);
       res.json({ message: "Content deleted successfully" });
@@ -90,7 +90,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Job application routes (admin only)
-  app.get('/api/admin/jobs', isAuthenticated, async (req: any, res) => {
+  app.get('/api/admin/jobs', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       const jobs = await storage.getJobApplications();
       res.json(jobs);
@@ -100,7 +100,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/admin/jobs', isAuthenticated, async (req: any, res) => {
+  app.post('/api/admin/jobs', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       // Validate request body
       const validatedData = insertJobApplicationSchema.parse(req.body);
@@ -118,7 +118,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/admin/jobs/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/admin/jobs/:id', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       // Validate request body (partial update)
       const validatedData = insertJobApplicationSchema.partial().parse(req.body);
@@ -136,7 +136,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/admin/jobs/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/admin/jobs/:id', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       await storage.deleteJobApplication(req.params.id);
       res.json({ message: "Job application deleted successfully" });
