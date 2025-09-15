@@ -4,88 +4,50 @@ import { Button } from "@/components/ui/button"
 import { Calendar, Clock, ArrowRight, Lightbulb, Cpu, TrendingUp } from "lucide-react"
 import { Link } from "wouter"
 import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import type { Content } from "@shared/schema"
 
-interface InnovationProject {
-  id: string
-  title: string
-  slug: string
-  excerpt: string
-  category: string
-  tags: string[]
-  publishedAt: string
-  readTime: number
-  status: 'active' | 'completed' | 'experimental'
+// Helper function to determine innovation category from tags
+const getInnovationCategory = (tags: string[] | null): string => {
+  if (!tags) return 'Technology Strategy'
+  if (tags.some(tag => tag.toLowerCase().includes('agencykpi') || tag.toLowerCase().includes('insurtech'))) {
+    return 'AgencyKPI'
+  }
+  if (tags.some(tag => tag.toLowerCase().includes('ai') || tag.toLowerCase().includes('machine learning') || tag.toLowerCase().includes('nlp'))) {
+    return 'AI Experimentations'
+  }
+  return 'Technology Strategy'
 }
 
-// Mock data for innovation projects categorized by the three focus areas
-const innovationProjects: InnovationProject[] = [
-  {
-    id: '1',
-    title: 'Real-Time Analytics Dashboard for Insurance Networks',
-    slug: 'realtime-analytics-dashboard',
-    excerpt: 'Building interactive embedded analytics with Databricks and Sigma, achieving 95% time-savings in M&A data gathering for insurance networks.',
-    category: 'AgencyKPI',
-    tags: ['Databricks', 'Sigma', 'Analytics', 'InsurTech'],
-    publishedAt: '2025-01-18',
-    readTime: 12,
-    status: 'active'
-  },
-  {
-    id: '2',
-    title: 'AI-Powered Risk Assessment Framework',
-    slug: 'ai-risk-assessment-framework',
-    excerpt: 'Experimenting with machine learning models to predict insurance risk patterns and optimize carrier appetite matching.',
-    category: 'AI Experimentations',
-    tags: ['Machine Learning', 'Risk Assessment', 'Insurance'],
-    publishedAt: '2025-01-15',
-    readTime: 15,
-    status: 'experimental'
-  },
-  {
-    id: '3',
-    title: 'Scaling Product Teams: From 2 to 7 While Maintaining Quality',
-    slug: 'scaling-product-teams-strategy',
-    excerpt: 'Strategic framework for rapid team expansion while maintaining product quality and increasing revenue by 20% in 8 months.',
-    category: 'Technology Strategy',
-    tags: ['Team Building', 'Product Management', 'Strategy'],
-    publishedAt: '2025-01-12',
-    readTime: 10,
-    status: 'completed'
-  },
-  {
-    id: '4',
-    title: 'Carrier Integration Platform Architecture',
-    slug: 'carrier-integration-platform',
-    excerpt: 'Designing scalable integration patterns to connect with 100+ insurance carriers and 9 largest management systems.',
-    category: 'AgencyKPI',
-    tags: ['Integration', 'Architecture', 'Scalability'],
-    publishedAt: '2025-01-08',
-    readTime: 8,
-    status: 'active'
-  },
-  {
-    id: '5',
-    title: 'Natural Language Processing for Policy Documents',
-    slug: 'nlp-policy-documents',
-    excerpt: 'Building AI models to extract key information from insurance policy documents and automate compliance checking.',
-    category: 'AI Experimentations',
-    tags: ['NLP', 'Document Processing', 'Automation'],
-    publishedAt: '2025-01-05',
-    readTime: 14,
-    status: 'experimental'
-  },
-  {
-    id: '6',
-    title: 'Platform Consolidation Strategy: Databricks Migration',
-    slug: 'platform-consolidation-databricks',
-    excerpt: 'Technical strategy for consolidating disparate data systems into unified Databricks platform for improved analytics capabilities.',
-    category: 'Technology Strategy',
-    tags: ['Data Strategy', 'Platform Migration', 'Databricks'],
-    publishedAt: '2025-01-02',
-    readTime: 18,
-    status: 'completed'
+// Helper function to estimate read time from content length
+const estimateReadTime = (content: string): number => {
+  const wordsPerMinute = 200
+  const wordCount = content.split(' ').length
+  return Math.ceil(wordCount / wordsPerMinute)
+}
+
+// Helper function to determine project status from tags
+const getProjectStatus = (tags: string[] | null): 'active' | 'completed' | 'experimental' => {
+  if (!tags) return 'active'
+  if (tags.some(tag => tag.toLowerCase().includes('completed'))) return 'completed'
+  if (tags.some(tag => tag.toLowerCase().includes('experimental') || tag.toLowerCase().includes('research'))) return 'experimental'
+  return 'active'
+}
+
+// Transform content data to innovation project format
+const transformContentToProject = (content: Content) => {
+  return {
+    id: content.id,
+    title: content.title,
+    slug: content.slug,
+    excerpt: content.excerpt || content.content.substring(0, 200) + '...',
+    category: getInnovationCategory(content.tags),
+    tags: content.tags || [],
+    publishedAt: content.createdAt.toISOString().split('T')[0],
+    readTime: estimateReadTime(content.content),
+    status: getProjectStatus(content.tags)
   }
-]
+}
 
 const categories = [
   { 
@@ -123,6 +85,20 @@ const statusColors = {
 export default function Innovation() {
   const [selectedCategory, setSelectedCategory] = useState('all')
 
+  // Fetch content from backend
+  const { data: contentData, isLoading, error } = useQuery<Content[]>({
+    queryKey: ['/api/content'],
+  })
+
+  // Filter and transform content to innovation projects
+  const innovationProjects = (contentData || [])
+    .filter(content => 
+      content.published === 'true' && 
+      (content.type === 'blog' || content.type === 'document')
+    )
+    .map(transformContentToProject)
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+
   const filteredProjects = selectedCategory === 'all' 
     ? innovationProjects 
     : innovationProjects.filter(project => project.category === selectedCategory)
@@ -133,6 +109,71 @@ export default function Innovation() {
       month: 'long',
       day: 'numeric'
     })
+  }
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen py-16 px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <div className="h-10 bg-muted rounded-lg w-64 mx-auto mb-4"></div>
+            <div className="h-6 bg-muted rounded w-96 mx-auto"></div>
+          </div>
+          <div className="flex flex-wrap justify-center gap-4 mb-12">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-10 bg-muted rounded-lg w-32"></div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="h-6 bg-muted rounded w-20"></div>
+                    <div className="h-6 bg-muted rounded w-24"></div>
+                  </div>
+                  <div className="h-4 bg-muted rounded w-32 mb-2"></div>
+                  <div className="h-6 bg-muted rounded w-full mb-3"></div>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="h-4 bg-muted rounded w-full mb-2"></div>
+                  <div className="h-4 bg-muted rounded w-3/4 mb-4"></div>
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    <div className="h-6 bg-muted rounded w-16"></div>
+                    <div className="h-6 bg-muted rounded w-20"></div>
+                  </div>
+                  <div className="h-8 bg-muted rounded w-full"></div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen py-16 px-6">
+        <div className="max-w-6xl mx-auto text-center">
+          <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-8">
+            <h2 className="text-2xl font-bold mb-4 text-destructive">Unable to Load Innovation Lab</h2>
+            <p className="text-muted-foreground mb-6">
+              There was an error loading the innovation projects. Please try again later.
+            </p>
+            <Button 
+              onClick={() => window.location.reload()} 
+              variant="outline"
+              data-testid="button-retry"
+            >
+              Retry
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
