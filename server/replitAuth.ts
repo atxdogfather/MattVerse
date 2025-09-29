@@ -203,6 +203,36 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
+  // In development, check for OIDC claim overrides first (for testing)
+  if (process.env.NODE_ENV === 'development') {
+    // Check for OIDC claim override cookie (used in testing)
+    const claimsOverride = req.cookies?.__CLAIMS__OVERRIDE;
+    
+    if (claimsOverride) {
+      try {
+        const overrideClaims = JSON.parse(claimsOverride);
+        
+        if (overrideClaims && overrideClaims.sub) {
+          // Ensure the user exists in the database
+          try {
+            await upsertUser(overrideClaims);
+          } catch (error) {
+            console.warn("Failed to upsert user for OIDC override:", error);
+          }
+          
+          // Create a mock user with the override claims
+          req.user = {
+            claims: overrideClaims,
+            expires_at: Math.floor(Date.now() / 1000) + 3600 // 1 hour from now
+          };
+          return next();
+        }
+      } catch (error) {
+        console.warn("Failed to parse OIDC claim override:", error);
+      }
+    }
+  }
+
   if (!req.isAuthenticated() || !user?.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
