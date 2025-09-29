@@ -10,7 +10,7 @@ import {
   jobApplications
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -19,16 +19,16 @@ export interface IStorage {
   upsertUser(user: UpsertUser): Promise<User>;
   
   // Content operations
-  getContent(): Promise<Content[]>;
-  createContent(content: InsertContent): Promise<Content>;
-  updateContent(id: string, content: Partial<InsertContent>): Promise<Content>;
-  deleteContent(id: string): Promise<void>;
+  getContent(userId?: string): Promise<Content[]>;
+  createContent(content: InsertContent, userId: string): Promise<Content>;
+  updateContent(id: string, content: Partial<InsertContent>, userId: string): Promise<Content>;
+  deleteContent(id: string, userId: string): Promise<void>;
   
   // Job application operations  
-  getJobApplications(): Promise<JobApplication[]>;
-  createJobApplication(application: InsertJobApplication): Promise<JobApplication>;
-  updateJobApplication(id: string, application: Partial<InsertJobApplication>): Promise<JobApplication>;
-  deleteJobApplication(id: string): Promise<void>;
+  getJobApplications(userId?: string): Promise<JobApplication[]>;
+  createJobApplication(application: InsertJobApplication, userId: string): Promise<JobApplication>;
+  updateJobApplication(id: string, application: Partial<InsertJobApplication>, userId: string): Promise<JobApplication>;
+  deleteJobApplication(id: string, userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -57,57 +57,71 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Content operations
-  async getContent(): Promise<Content[]> {
+  async getContent(userId?: string): Promise<Content[]> {
+    if (userId) {
+      return await db.select().from(content).where(eq(content.userId, userId));
+    }
+    // Return all content if no userId provided (for admin/public content)
     return await db.select().from(content);
   }
 
-  async createContent(contentData: InsertContent): Promise<Content> {
+  async createContent(contentData: InsertContent, userId: string): Promise<Content> {
     const [newContent] = await db
       .insert(content)
-      .values(contentData)
+      .values({ ...contentData, userId })
       .returning();
     return newContent;
   }
 
-  async updateContent(id: string, contentData: Partial<InsertContent>): Promise<Content> {
+  async updateContent(id: string, contentData: Partial<InsertContent>, userId: string): Promise<Content> {
     const [updated] = await db
       .update(content)
       .set({ ...contentData, updatedAt: new Date() })
-      .where(eq(content.id, id))
+      .where(and(eq(content.id, id), eq(content.userId, userId)))
       .returning();
-    if (!updated) throw new Error('Content not found');
+    if (!updated) throw new Error('Content not found or access denied');
     return updated;
   }
 
-  async deleteContent(id: string): Promise<void> {
-    await db.delete(content).where(eq(content.id, id));
+  async deleteContent(id: string, userId: string): Promise<void> {
+    const result = await db
+      .delete(content)
+      .where(and(eq(content.id, id), eq(content.userId, userId)));
+    if (result.rowCount === 0) throw new Error('Content not found or access denied');
   }
 
   // Job application operations
-  async getJobApplications(): Promise<JobApplication[]> {
+  async getJobApplications(userId?: string): Promise<JobApplication[]> {
+    if (userId) {
+      return await db.select().from(jobApplications).where(eq(jobApplications.userId, userId));
+    }
+    // Return all job applications if no userId provided (for admin)
     return await db.select().from(jobApplications);
   }
 
-  async createJobApplication(applicationData: InsertJobApplication): Promise<JobApplication> {
+  async createJobApplication(applicationData: InsertJobApplication, userId: string): Promise<JobApplication> {
     const [newApplication] = await db
       .insert(jobApplications)
-      .values(applicationData)
+      .values({ ...applicationData, userId })
       .returning();
     return newApplication;
   }
 
-  async updateJobApplication(id: string, applicationData: Partial<InsertJobApplication>): Promise<JobApplication> {
+  async updateJobApplication(id: string, applicationData: Partial<InsertJobApplication>, userId: string): Promise<JobApplication> {
     const [updated] = await db
       .update(jobApplications)
       .set({ ...applicationData, updatedAt: new Date() })
-      .where(eq(jobApplications.id, id))
+      .where(and(eq(jobApplications.id, id), eq(jobApplications.userId, userId)))
       .returning();
-    if (!updated) throw new Error('Job application not found');
+    if (!updated) throw new Error('Job application not found or access denied');
     return updated;
   }
 
-  async deleteJobApplication(id: string): Promise<void> {
-    await db.delete(jobApplications).where(eq(jobApplications.id, id));
+  async deleteJobApplication(id: string, userId: string): Promise<void> {
+    const result = await db
+      .delete(jobApplications)
+      .where(and(eq(jobApplications.id, id), eq(jobApplications.userId, userId)));
+    if (result.rowCount === 0) throw new Error('Job application not found or access denied');
   }
 }
 

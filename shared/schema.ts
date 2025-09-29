@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { pgTable, text, varchar, timestamp, integer, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
 
 // Authentication tables (required for Replit Auth)
 export const sessions = pgTable(
@@ -27,6 +28,7 @@ export const users = pgTable("users", {
 // Resume/Profile data
 export const profile = pgTable("profile", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
   name: text("name").notNull(),
   title: text("title").notNull(),
   email: text("email").notNull(),
@@ -39,6 +41,7 @@ export const profile = pgTable("profile", {
 // Work experience
 export const experiences = pgTable("experiences", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
   company: text("company").notNull(),
   position: text("position").notNull(),
   startDate: text("start_date").notNull(),
@@ -52,6 +55,7 @@ export const experiences = pgTable("experiences", {
 // Content (blog posts, documents, presentations)
 export const content = pgTable("content", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
   title: text("title").notNull(),
   slug: text("slug").notNull().unique(),
   type: text("type").notNull(), // 'blog', 'document', 'presentation'
@@ -66,6 +70,7 @@ export const content = pgTable("content", {
 // Job hunt tracking
 export const jobApplications = pgTable("job_applications", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
   company: text("company").notNull(),
   position: text("position").notNull(),
   status: text("status").notNull(), // 'applied', 'screening', 'interview', 'offer', 'rejected', 'declined'
@@ -83,11 +88,41 @@ export const jobApplications = pgTable("job_applications", {
 // Chat conversations with AI
 export const conversations = pgTable("conversations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
   title: text("title").notNull(),
   messages: text("messages").array(), // JSON stringified messages
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+// Database Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  profile: many(profile),
+  experiences: many(experiences),
+  content: many(content),
+  jobApplications: many(jobApplications),
+  conversations: many(conversations),
+}));
+
+export const profileRelations = relations(profile, ({ one }) => ({
+  user: one(users, { fields: [profile.userId], references: [users.id] }),
+}));
+
+export const experiencesRelations = relations(experiences, ({ one }) => ({
+  user: one(users, { fields: [experiences.userId], references: [users.id] }),
+}));
+
+export const contentRelations = relations(content, ({ one }) => ({
+  author: one(users, { fields: [content.userId], references: [users.id] }),
+}));
+
+export const jobApplicationsRelations = relations(jobApplications, ({ one }) => ({
+  user: one(users, { fields: [jobApplications.userId], references: [users.id] }),
+}));
+
+export const conversationsRelations = relations(conversations, ({ one }) => ({
+  user: one(users, { fields: [conversations.userId], references: [users.id] }),
+}));
 
 // Zod schemas
 export const insertProfileSchema = createInsertSchema(profile).omit({ id: true, updatedAt: true });
