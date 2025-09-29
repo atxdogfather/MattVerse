@@ -6,12 +6,14 @@ import {
   PlusCircle, 
   Settings,
   User,
-  Calendar
+  Calendar,
+  Shield
 } from "lucide-react"
 import { Link, useLocation } from "wouter"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -116,6 +118,23 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton 
+              asChild
+              isActive={location === "/admin/login"}
+              data-testid="link-admin-login"
+            >
+              <Link href="/admin/login">
+                <Shield />
+                <span>Admin Login</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   )
 }
