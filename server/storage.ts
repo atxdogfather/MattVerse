@@ -4,9 +4,13 @@ import {
   type Content,
   type InsertContent,
   type JobApplication,
-  type InsertJobApplication 
+  type InsertJobApplication,
+  users,
+  content,
+  jobApplications
 } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -27,125 +31,84 @@ export interface IStorage {
   deleteJobApplication(id: string): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private content: Map<string, Content>;
-  private jobApplications: Map<string, JobApplication>;
-
-  constructor() {
-    this.users = new Map();
-    this.content = new Map();
-    this.jobApplications = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   // User operations (IMPORTANT) these user operations are mandatory for Replit Auth
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
-    const now = new Date();
-    const userId = userData.id || randomUUID();
-    const existingUser = this.users.get(userId);
-    
-    const user: User = {
-      id: userId,
-      email: userData.email ?? null,
-      firstName: userData.firstName ?? null,
-      lastName: userData.lastName ?? null,
-      profileImageUrl: userData.profileImageUrl ?? null,
-      createdAt: existingUser?.createdAt || now,
-      updatedAt: now,
-    };
-    
-    this.users.set(user.id, user);
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          email: userData.email,
+          firstName: userData.firstName,
+          lastName: userData.lastName,
+          profileImageUrl: userData.profileImageUrl,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
     return user;
   }
 
   // Content operations
   async getContent(): Promise<Content[]> {
-    return Array.from(this.content.values());
+    return await db.select().from(content);
   }
 
   async createContent(contentData: InsertContent): Promise<Content> {
-    const id = randomUUID();
-    const now = new Date();
-    const content: Content = {
-      id,
-      title: contentData.title,
-      slug: contentData.slug,
-      type: contentData.type,
-      content: contentData.content,
-      excerpt: contentData.excerpt ?? null,
-      tags: contentData.tags ?? null,
-      published: contentData.published ?? 'false',
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.content.set(id, content);
-    return content;
+    const [newContent] = await db
+      .insert(content)
+      .values(contentData)
+      .returning();
+    return newContent;
   }
 
   async updateContent(id: string, contentData: Partial<InsertContent>): Promise<Content> {
-    const existing = this.content.get(id);
-    if (!existing) throw new Error('Content not found');
-    
-    const updated: Content = {
-      ...existing,
-      ...contentData,
-      updatedAt: new Date(),
-    };
-    this.content.set(id, updated);
+    const [updated] = await db
+      .update(content)
+      .set({ ...contentData, updatedAt: new Date() })
+      .where(eq(content.id, id))
+      .returning();
+    if (!updated) throw new Error('Content not found');
     return updated;
   }
 
   async deleteContent(id: string): Promise<void> {
-    this.content.delete(id);
+    await db.delete(content).where(eq(content.id, id));
   }
 
   // Job application operations
   async getJobApplications(): Promise<JobApplication[]> {
-    return Array.from(this.jobApplications.values());
+    return await db.select().from(jobApplications);
   }
 
   async createJobApplication(applicationData: InsertJobApplication): Promise<JobApplication> {
-    const id = randomUUID();
-    const now = new Date();
-    const application: JobApplication = {
-      id,
-      company: applicationData.company,
-      position: applicationData.position,
-      status: applicationData.status,
-      applicationDate: applicationData.applicationDate,
-      followUpDate: applicationData.followUpDate ?? null,
-      notes: applicationData.notes ?? null,
-      jobUrl: applicationData.jobUrl ?? null,
-      salary: applicationData.salary ?? null,
-      contactPerson: applicationData.contactPerson ?? null,
-      contactEmail: applicationData.contactEmail ?? null,
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.jobApplications.set(id, application);
-    return application;
+    const [newApplication] = await db
+      .insert(jobApplications)
+      .values(applicationData)
+      .returning();
+    return newApplication;
   }
 
   async updateJobApplication(id: string, applicationData: Partial<InsertJobApplication>): Promise<JobApplication> {
-    const existing = this.jobApplications.get(id);
-    if (!existing) throw new Error('Job application not found');
-    
-    const updated: JobApplication = {
-      ...existing,
-      ...applicationData,
-      updatedAt: new Date(),
-    };
-    this.jobApplications.set(id, updated);
+    const [updated] = await db
+      .update(jobApplications)
+      .set({ ...applicationData, updatedAt: new Date() })
+      .where(eq(jobApplications.id, id))
+      .returning();
+    if (!updated) throw new Error('Job application not found');
     return updated;
   }
 
   async deleteJobApplication(id: string): Promise<void> {
-    this.jobApplications.delete(id);
+    await db.delete(jobApplications).where(eq(jobApplications.id, id));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
