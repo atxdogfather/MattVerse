@@ -32,10 +32,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Content routes
+  // Content routes - public content only (published)
   app.get('/api/content', async (req, res) => {
     try {
-      const content = await storage.getContent();
+      const content = await storage.getPublishedContent(); // Only published content for public access
       res.json(content);
     } catch (error) {
       console.error("Error fetching content:", error);
@@ -43,11 +43,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/content', isAuthenticated, isAdmin, async (req: any, res) => {
+  // User's own content
+  app.get('/api/content/my', isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const content = await storage.getContent(userId);
+      res.json(content);
+    } catch (error) {
+      console.error("Error fetching user content:", error);
+      res.status(500).json({ message: "Failed to fetch content" });
+    }
+  });
+
+  app.post('/api/content', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
       // Validate request body
       const validatedData = insertContentSchema.parse(req.body);
-      const content = await storage.createContent(validatedData);
+      const content = await storage.createContent(validatedData, userId);
       res.json(content);
     } catch (error) {
       if (error instanceof ZodError) {
@@ -61,11 +74,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/content/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+  app.put('/api/content/:id', isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       // Validate request body (partial update)
       const validatedData = insertContentSchema.partial().parse(req.body);
-      const content = await storage.updateContent(req.params.id, validatedData);
+      const content = await storage.updateContent(req.params.id, validatedData, userId);
       res.json(content);
     } catch (error) {
       if (error instanceof ZodError) {
@@ -79,9 +93,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/content/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+  app.delete('/api/content/:id', isAuthenticated, async (req: any, res) => {
     try {
-      await storage.deleteContent(req.params.id);
+      const userId = req.user.claims.sub;
+      await storage.deleteContent(req.params.id, userId);
       res.json({ message: "Content deleted successfully" });
     } catch (error) {
       console.error("Error deleting content:", error);
@@ -89,10 +104,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Job application routes (admin only)
-  app.get('/api/admin/jobs', isAuthenticated, isAdmin, async (req: any, res) => {
+  // Job application routes (user's own job applications)
+  app.get('/api/jobs', isAuthenticated, async (req: any, res) => {
     try {
-      const jobs = await storage.getJobApplications();
+      const userId = req.user.claims.sub;
+      const jobs = await storage.getJobApplications(userId);
       res.json(jobs);
     } catch (error) {
       console.error("Error fetching job applications:", error);
@@ -100,11 +116,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/admin/jobs', isAuthenticated, isAdmin, async (req: any, res) => {
+  // Admin route to see all job applications  
+  app.get('/api/admin/jobs', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
+      const jobs = await storage.getJobApplications(); // No userId = admin gets all
+      res.json(jobs);
+    } catch (error) {
+      console.error("Error fetching job applications:", error);
+      res.status(500).json({ message: "Failed to fetch job applications" });
+    }
+  });
+
+  app.post('/api/jobs', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
       // Validate request body
       const validatedData = insertJobApplicationSchema.parse(req.body);
-      const job = await storage.createJobApplication(validatedData);
+      const job = await storage.createJobApplication(validatedData, userId);
       res.json(job);
     } catch (error) {
       if (error instanceof ZodError) {
@@ -118,11 +146,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/admin/jobs/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+  app.put('/api/jobs/:id', isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       // Validate request body (partial update)
       const validatedData = insertJobApplicationSchema.partial().parse(req.body);
-      const job = await storage.updateJobApplication(req.params.id, validatedData);
+      const job = await storage.updateJobApplication(req.params.id, validatedData, userId);
       res.json(job);
     } catch (error) {
       if (error instanceof ZodError) {
@@ -136,9 +165,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/admin/jobs/:id', isAuthenticated, isAdmin, async (req: any, res) => {
+  app.delete('/api/jobs/:id', isAuthenticated, async (req: any, res) => {
     try {
-      await storage.deleteJobApplication(req.params.id);
+      const userId = req.user.claims.sub;
+      await storage.deleteJobApplication(req.params.id, userId);
       res.json({ message: "Job application deleted successfully" });
     } catch (error) {
       console.error("Error deleting job application:", error);

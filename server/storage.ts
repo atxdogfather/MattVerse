@@ -9,7 +9,7 @@ import {
   content,
   jobApplications
 } from "@shared/schema";
-import { db } from "./db";
+import { db, withUserContext, withAdminContext } from "./db";
 import { eq, and } from "drizzle-orm";
 
 // Interface for storage operations
@@ -20,6 +20,7 @@ export interface IStorage {
   
   // Content operations
   getContent(userId?: string): Promise<Content[]>;
+  getPublishedContent(): Promise<Content[]>;
   createContent(content: InsertContent, userId: string): Promise<Content>;
   updateContent(id: string, content: Partial<InsertContent>, userId: string): Promise<Content>;
   deleteContent(id: string, userId: string): Promise<void>;
@@ -59,69 +60,96 @@ export class DatabaseStorage implements IStorage {
   // Content operations
   async getContent(userId?: string): Promise<Content[]> {
     if (userId) {
-      return await db.select().from(content).where(eq(content.userId, userId));
+      // Use user context for reading user's own content
+      return await withUserContext(userId, async (contextDb) => {
+        return await contextDb.select().from(content).where(eq(content.userId, userId));
+      });
     }
-    // Return all content if no userId provided (for admin/public content)
-    return await db.select().from(content);
+    // Admin access to all content using privileged context
+    return await withAdminContext(async (contextDb) => {
+      return await contextDb.select().from(content);
+    });
+  }
+
+  async getPublishedContent(): Promise<Content[]> {
+    // SECURITY: Only return published content for public access (no user context needed)
+    return await db.select().from(content).where(eq(content.published, 'true'));
   }
 
   async createContent(contentData: InsertContent, userId: string): Promise<Content> {
-    const [newContent] = await db
-      .insert(content)
-      .values({ ...contentData, userId })
-      .returning();
-    return newContent;
+    return await withUserContext(userId, async (contextDb) => {
+      const [newContent] = await contextDb
+        .insert(content)
+        .values({ ...contentData, userId })
+        .returning();
+      return newContent;
+    });
   }
 
   async updateContent(id: string, contentData: Partial<InsertContent>, userId: string): Promise<Content> {
-    const [updated] = await db
-      .update(content)
-      .set({ ...contentData, updatedAt: new Date() })
-      .where(and(eq(content.id, id), eq(content.userId, userId)))
-      .returning();
-    if (!updated) throw new Error('Content not found or access denied');
-    return updated;
+    return await withUserContext(userId, async (contextDb) => {
+      const [updated] = await contextDb
+        .update(content)
+        .set({ ...contentData, updatedAt: new Date() })
+        .where(and(eq(content.id, id), eq(content.userId, userId)))
+        .returning();
+      if (!updated) throw new Error('Content not found or access denied');
+      return updated;
+    });
   }
 
   async deleteContent(id: string, userId: string): Promise<void> {
-    const result = await db
-      .delete(content)
-      .where(and(eq(content.id, id), eq(content.userId, userId)));
-    if (result.rowCount === 0) throw new Error('Content not found or access denied');
+    await withUserContext(userId, async (contextDb) => {
+      const result = await contextDb
+        .delete(content)
+        .where(and(eq(content.id, id), eq(content.userId, userId)));
+      if (result.rowCount === 0) throw new Error('Content not found or access denied');
+    });
   }
 
   // Job application operations
   async getJobApplications(userId?: string): Promise<JobApplication[]> {
     if (userId) {
-      return await db.select().from(jobApplications).where(eq(jobApplications.userId, userId));
+      // Use user context for reading user's own job applications
+      return await withUserContext(userId, async (contextDb) => {
+        return await contextDb.select().from(jobApplications).where(eq(jobApplications.userId, userId));
+      });
     }
-    // Return all job applications if no userId provided (for admin)
-    return await db.select().from(jobApplications);
+    // Admin access to all job applications using privileged context
+    return await withAdminContext(async (contextDb) => {
+      return await contextDb.select().from(jobApplications);
+    });
   }
 
   async createJobApplication(applicationData: InsertJobApplication, userId: string): Promise<JobApplication> {
-    const [newApplication] = await db
-      .insert(jobApplications)
-      .values({ ...applicationData, userId })
-      .returning();
-    return newApplication;
+    return await withUserContext(userId, async (contextDb) => {
+      const [newApplication] = await contextDb
+        .insert(jobApplications)
+        .values({ ...applicationData, userId })
+        .returning();
+      return newApplication;
+    });
   }
 
   async updateJobApplication(id: string, applicationData: Partial<InsertJobApplication>, userId: string): Promise<JobApplication> {
-    const [updated] = await db
-      .update(jobApplications)
-      .set({ ...applicationData, updatedAt: new Date() })
-      .where(and(eq(jobApplications.id, id), eq(jobApplications.userId, userId)))
-      .returning();
-    if (!updated) throw new Error('Job application not found or access denied');
-    return updated;
+    return await withUserContext(userId, async (contextDb) => {
+      const [updated] = await contextDb
+        .update(jobApplications)
+        .set({ ...applicationData, updatedAt: new Date() })
+        .where(and(eq(jobApplications.id, id), eq(jobApplications.userId, userId)))
+        .returning();
+      if (!updated) throw new Error('Job application not found or access denied');
+      return updated;
+    });
   }
 
   async deleteJobApplication(id: string, userId: string): Promise<void> {
-    const result = await db
-      .delete(jobApplications)
-      .where(and(eq(jobApplications.id, id), eq(jobApplications.userId, userId)));
-    if (result.rowCount === 0) throw new Error('Job application not found or access denied');
+    await withUserContext(userId, async (contextDb) => {
+      const result = await contextDb
+        .delete(jobApplications)
+        .where(and(eq(jobApplications.id, id), eq(jobApplications.userId, userId)));
+      if (result.rowCount === 0) throw new Error('Job application not found or access denied');
+    });
   }
 }
 

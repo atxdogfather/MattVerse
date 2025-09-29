@@ -124,12 +124,12 @@ export const conversationsRelations = relations(conversations, ({ one }) => ({
   user: one(users, { fields: [conversations.userId], references: [users.id] }),
 }));
 
-// Zod schemas
-export const insertProfileSchema = createInsertSchema(profile).omit({ id: true, updatedAt: true });
-export const insertExperienceSchema = createInsertSchema(experiences).omit({ id: true });
-export const insertContentSchema = createInsertSchema(content).omit({ id: true, createdAt: true, updatedAt: true });
-export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({ id: true, createdAt: true, updatedAt: true });
-export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true, createdAt: true, updatedAt: true });
+// Zod schemas - SECURITY: Never accept userId from client requests
+export const insertProfileSchema = createInsertSchema(profile).omit({ id: true, userId: true, updatedAt: true });
+export const insertExperienceSchema = createInsertSchema(experiences).omit({ id: true, userId: true });
+export const insertContentSchema = createInsertSchema(content).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
+export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
+export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
 
 // Authentication schemas
 export const insertUserSchema = createInsertSchema(users).omit({ createdAt: true, updatedAt: true });
