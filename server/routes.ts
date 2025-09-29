@@ -116,6 +116,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin login route with hardcoded credentials
+  app.post('/api/admin/login', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      // Hardcoded admin credentials as requested
+      const ADMIN_EMAIL = 'mattdpeterson@gmail.com';
+      const ADMIN_PASSWORD = 'Meivnt49Fupiruh8';
+      
+      if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+        // Set admin session
+        (req as any).session.isAdmin = true;
+        (req as any).session.adminEmail = email;
+        
+        res.json({ 
+          success: true, 
+          message: "Admin login successful",
+          redirectTo: "/admin/settings"
+        });
+      } else {
+        res.status(401).json({ 
+          success: false, 
+          message: "Invalid admin credentials" 
+        });
+      }
+    } catch (error) {
+      console.error("Error during admin login:", error);
+      res.status(500).json({ message: "Admin login failed" });
+    }
+  });
+
   // Admin route to see all job applications  
   app.get('/api/admin/jobs', isAuthenticated, isAdmin, async (req: any, res) => {
     try {
