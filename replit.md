@@ -44,6 +44,19 @@ Preferred communication style: Simple, everyday language.
 - **Experiences Table**: Work history with company, position, dates, and achievements
 - **Content Table**: Blog posts, documents, and presentations with metadata
 - **Job Applications Table**: Job hunt tracking with status, dates, and notes
+- **Site Content Table**: CMS-managed content sections (hero, quick_actions, cta) with JSONB storage for flexible content structure
+
+### Content Management System (CMS)
+The site includes a built-in CMS for managing homepage content without touching code:
+- **Hero Section**: Name, badge/title, tagline, bio, contact information (email, phone, LinkedIn)
+- **Quick Actions**: Configurable action cards with titles, descriptions, icons, and links
+- **Call to Action (CTA)**: Section title, description, primary and secondary button configuration
+- **Admin Interface**: Tabbed editing interface in the Settings page under "Site Content Management"
+- **API Endpoints**: 
+  - GET /api/site-content - All content sections (public)
+  - GET /api/site-content/:sectionKey - Specific section (public)
+  - PUT /api/site-content/:sectionKey - Update section (admin-only)
+  - POST /api/site-content/init - Initialize default content
 
 ### Development Workflow
 - **Module Resolution**: Path aliases for clean imports (`@/` for client, `@shared/` for shared code)
