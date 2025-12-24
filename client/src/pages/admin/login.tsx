@@ -21,26 +21,19 @@ export default function AdminLogin() {
     setIsLoading(true);
 
     try {
-      const response = await apiRequest("POST", "/api/admin/login", { email, password });
-
-      if (response.ok) {
-        toast({
-          title: "Login successful",
-          description: "Welcome back, admin!",
-        });
-        setLocation("/admin/settings");
-      } else {
-        const error = await response.json();
-        toast({
-          title: "Login failed",
-          description: error.message || "Invalid credentials",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
+      await apiRequest("POST", "/api/admin/login", { email, password });
+      toast({
+        title: "Login successful",
+        description: "Welcome back, admin!",
+      });
+      setLocation("/admin/settings");
+    } catch (error: any) {
+      const errorMessage = error?.message || "An error occurred during login";
+      const isInvalidCredentials = errorMessage.includes("Invalid admin credentials") || 
+                                   errorMessage.includes("401");
       toast({
         title: "Login failed",
-        description: "An error occurred during login",
+        description: isInvalidCredentials ? "Invalid admin credentials" : errorMessage,
         variant: "destructive",
       });
     } finally {
