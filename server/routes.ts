@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
-import { insertContentSchema, insertJobApplicationSchema } from "@shared/schema";
+import { insertContentSchema, insertJobApplicationSchema, insertSiteContentSchema } from "@shared/schema";
 import { ZodError } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -101,6 +101,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting content:", error);
       res.status(500).json({ message: "Failed to delete content" });
+    }
+  });
+
+  // Site content routes (CMS) - public read, admin write
+  app.get('/api/site-content', async (req, res) => {
+    try {
+      const allContent = await storage.getAllSiteContent();
+      res.json(allContent);
+    } catch (error) {
+      console.error("Error fetching site content:", error);
+      res.status(500).json({ message: "Failed to fetch site content" });
+    }
+  });
+
+  app.get('/api/site-content/:sectionKey', async (req, res) => {
+    try {
+      const section = await storage.getSiteContent(req.params.sectionKey);
+      if (!section) {
+        return res.status(404).json({ message: "Section not found" });
+      }
+      res.json(section);
+    } catch (error) {
+      console.error("Error fetching site content section:", error);
+      res.status(500).json({ message: "Failed to fetch site content section" });
+    }
+  });
+
+  // Admin-only: update site content
+  app.put('/api/site-content/:sectionKey', async (req: any, res) => {
+    try {
+      // Check if admin is logged in via session
+      if (!req.session?.isAdmin) {
+        return res.status(401).json({ message: "Admin access required" });
+      }
+      
+      const validatedData = insertSiteContentSchema.parse({
+        sectionKey: req.params.sectionKey,
+        title: req.body.title,
+        content: req.body.content,
+      });
+      
+      const updated = await storage.upsertSiteContent(validatedData);
+      res.json(updated);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: error.errors 
+        });
+      }
+      console.error("Error updating site content:", error);
+      res.status(500).json({ message: "Failed to update site content" });
     }
   });
 
