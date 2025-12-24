@@ -300,6 +300,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Check admin session status
   app.get('/api/admin/session', async (req, res) => {
+    // Prevent caching of session status
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    
     const session = (req as any).session;
     if (session?.isAdmin && session?.adminEmail) {
       res.json({ 

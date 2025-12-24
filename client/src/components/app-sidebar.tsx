@@ -79,9 +79,11 @@ const adminItems = [
 export function AppSidebar() {
   const [location, setLocation] = useLocation()
   
-  // Fetch admin session status
+  // Fetch admin session status - always refetch, don't use stale cache
   const { data: adminSession } = useQuery<AdminSession>({
     queryKey: ['/api/admin/session'],
+    staleTime: 0, // Always consider stale so invalidation triggers refetch
+    gcTime: 0, // Don't cache results
   })
 
   const handleLogout = async () => {

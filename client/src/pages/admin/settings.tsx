@@ -44,9 +44,11 @@ export default function Settings() {
     queryKey: ['/api/auth/user'],
   })
 
-  // Fetch admin session status
+  // Fetch admin session status - always refetch, don't use stale cache
   const { data: adminSession } = useQuery<AdminSession>({
     queryKey: ['/api/admin/session'],
+    staleTime: 0,
+    gcTime: 0,
   })
 
   // Fetch site content
