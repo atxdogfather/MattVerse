@@ -7,9 +7,12 @@ import {
   Settings,
   User,
   Calendar,
-  Shield
+  Shield,
+  LogOut
 } from "lucide-react"
 import { Link, useLocation } from "wouter"
+import { useQuery } from "@tanstack/react-query"
+import { queryClient, apiRequest } from "@/lib/queryClient"
 import {
   Sidebar,
   SidebarContent,
@@ -21,6 +24,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+
+interface AdminSession {
+  isAdmin: boolean
+  email?: string
+}
 
 const menuItems = [
   {
@@ -69,7 +77,24 @@ const adminItems = [
 ]
 
 export function AppSidebar() {
-  const [location] = useLocation()
+  const [location, setLocation] = useLocation()
+  
+  // Fetch admin session status
+  const { data: adminSession } = useQuery<AdminSession>({
+    queryKey: ['/api/admin/session'],
+  })
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest('POST', '/api/admin/logout', {})
+      // Wait for the query to refetch before redirecting
+      await queryClient.invalidateQueries({ queryKey: ['/api/admin/session'] })
+      await queryClient.refetchQueries({ queryKey: ['/api/admin/session'] })
+      setLocation('/')
+    } catch (error) {
+      console.error('Logout failed:', error)
+    }
+  }
 
   return (
     <Sidebar>
@@ -96,42 +121,54 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         
-        <SidebarGroup>
-          <SidebarGroupLabel>Admin</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {adminItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton 
-                    asChild
-                    isActive={location === item.url}
-                    data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}
-                  >
-                    <Link href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {adminSession?.isAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Admin</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {adminItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton 
+                      asChild
+                      isActive={location === item.url}
+                      data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}
+                    >
+                      <Link href={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton 
-              asChild
-              isActive={location === "/admin/login"}
-              data-testid="link-admin-login"
-            >
-              <Link href="/admin/login">
-                <Shield />
-                <span>Admin Login</span>
-              </Link>
-            </SidebarMenuButton>
+            {adminSession?.isAdmin ? (
+              <SidebarMenuButton 
+                onClick={handleLogout}
+                data-testid="button-admin-logout"
+              >
+                <LogOut />
+                <span>Admin Logout</span>
+              </SidebarMenuButton>
+            ) : (
+              <SidebarMenuButton 
+                asChild
+                isActive={location === "/admin/login"}
+                data-testid="link-admin-login"
+              >
+                <Link href="/admin/login">
+                  <Shield />
+                  <span>Admin Login</span>
+                </Link>
+              </SidebarMenuButton>
+            )}
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

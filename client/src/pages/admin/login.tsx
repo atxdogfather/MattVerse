@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Shield, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function AdminLogin() {
   const [, setLocation] = useLocation();
@@ -22,6 +22,8 @@ export default function AdminLogin() {
 
     try {
       await apiRequest("POST", "/api/admin/login", { email, password });
+      // Invalidate admin session query so sidebar updates
+      await queryClient.invalidateQueries({ queryKey: ['/api/admin/session'] });
       toast({
         title: "Login successful",
         description: "Welcome back, admin!",
