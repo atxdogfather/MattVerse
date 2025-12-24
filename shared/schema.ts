@@ -95,6 +95,15 @@ export const conversations = pgTable("conversations", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Site content sections (CMS)
+export const siteContent = pgTable("site_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sectionKey: varchar("section_key").notNull().unique(), // 'hero', 'quick_actions', 'cta', etc.
+  title: text("title"), // Display name for admin
+  content: jsonb("content").notNull(), // Flexible JSON structure for section data
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Database Relations
 export const usersRelations = relations(users, ({ many }) => ({
   profile: many(profile),
@@ -130,6 +139,7 @@ export const insertExperienceSchema = createInsertSchema(experiences).omit({ id:
 export const insertContentSchema = createInsertSchema(content).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
 export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
 export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
+export const insertSiteContentSchema = createInsertSchema(siteContent).omit({ id: true, updatedAt: true });
 
 // Authentication schemas
 export const insertUserSchema = createInsertSchema(users).omit({ createdAt: true, updatedAt: true });
@@ -145,6 +155,36 @@ export type JobApplication = typeof jobApplications.$inferSelect;
 export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
 export type Conversation = typeof conversations.$inferSelect;
 export type InsertConversation = z.infer<typeof insertConversationSchema>;
+export type SiteContent = typeof siteContent.$inferSelect;
+export type InsertSiteContent = z.infer<typeof insertSiteContentSchema>;
+
+// Content section types for type safety
+export interface HeroContent {
+  name: string;
+  badge: string;
+  tagline: string;
+  bio: string;
+  email: string;
+  phone: string;
+  linkedinUrl: string;
+}
+
+export interface QuickAction {
+  title: string;
+  description: string;
+  icon: string;
+  href: string;
+  colorClass: string;
+}
+
+export interface CTAContent {
+  title: string;
+  description: string;
+  primaryButtonText: string;
+  primaryButtonHref: string;
+  secondaryButtonText: string;
+  secondaryButtonEmail: string;
+}
 
 // Authentication types (required for Replit Auth)
 export type User = typeof users.$inferSelect;

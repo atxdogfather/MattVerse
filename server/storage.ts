@@ -5,9 +5,12 @@ import {
   type InsertContent,
   type JobApplication,
   type InsertJobApplication,
+  type SiteContent,
+  type InsertSiteContent,
   users,
   content,
-  jobApplications
+  jobApplications,
+  siteContent
 } from "@shared/schema";
 import { db, withUserContext, withAdminContext } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -30,6 +33,11 @@ export interface IStorage {
   createJobApplication(application: InsertJobApplication, userId: string): Promise<JobApplication>;
   updateJobApplication(id: string, application: Partial<InsertJobApplication>, userId: string): Promise<JobApplication>;
   deleteJobApplication(id: string, userId: string): Promise<void>;
+  
+  // Site content operations (CMS)
+  getSiteContent(sectionKey: string): Promise<SiteContent | undefined>;
+  getAllSiteContent(): Promise<SiteContent[]>;
+  upsertSiteContent(data: InsertSiteContent): Promise<SiteContent>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -150,6 +158,32 @@ export class DatabaseStorage implements IStorage {
         .where(and(eq(jobApplications.id, id), eq(jobApplications.userId, userId)));
       if (result.rowCount === 0) throw new Error('Job application not found or access denied');
     });
+  }
+
+  // Site content operations (CMS) - public read, admin write
+  async getSiteContent(sectionKey: string): Promise<SiteContent | undefined> {
+    const [section] = await db.select().from(siteContent).where(eq(siteContent.sectionKey, sectionKey));
+    return section || undefined;
+  }
+
+  async getAllSiteContent(): Promise<SiteContent[]> {
+    return await db.select().from(siteContent);
+  }
+
+  async upsertSiteContent(data: InsertSiteContent): Promise<SiteContent> {
+    const [result] = await db
+      .insert(siteContent)
+      .values(data)
+      .onConflictDoUpdate({
+        target: siteContent.sectionKey,
+        set: {
+          title: data.title,
+          content: data.content,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return result;
   }
 }
 
