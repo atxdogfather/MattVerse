@@ -128,6 +128,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Initialize default site content (run once)
+  app.post('/api/site-content/init', async (req: any, res) => {
+    try {
+      // Check if content already exists
+      const existing = await storage.getAllSiteContent();
+      if (existing.length > 0) {
+        return res.json({ message: "Site content already initialized", count: existing.length });
+      }
+
+      // Default hero content
+      await storage.upsertSiteContent({
+        sectionKey: 'hero',
+        title: 'Hero Section',
+        content: {
+          name: 'Matt D. Peterson',
+          badge: 'Chief Product Officer at AgencyKPI',
+          tagline: 'Building the Future of InsurTech & Product Innovation',
+          bio: 'Currently leading product expansion at AgencyKPI, building business intelligence platforms that transform how insurance networks operate. Passionate about sharing insights on product strategy, AI experimentation, and scaling technology teams through transparent, iterative development.',
+          email: 'mattdpeterson@gmail.com',
+          phone: '404-218-5174',
+          linkedinUrl: 'https://www.linkedin.com/in/mattdpeterson/'
+        }
+      });
+
+      // Default quick actions
+      await storage.upsertSiteContent({
+        sectionKey: 'quick_actions',
+        title: 'Quick Actions',
+        content: [
+          {
+            title: 'Chat with Matt',
+            description: 'Ask questions about my experience and background',
+            icon: 'MessageSquare',
+            href: '/chat',
+            colorClass: 'bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+          },
+          {
+            title: 'View Resume',
+            description: 'Detailed professional experience and achievements',
+            icon: 'FileText',
+            href: '/resume',
+            colorClass: 'bg-green-50 dark:bg-green-950 text-green-700 dark:text-green-300'
+          },
+          {
+            title: 'Innovation Lab',
+            description: 'Explore current projects, experiments, and strategic insights',
+            icon: 'Lightbulb',
+            href: '/innovation',
+            colorClass: 'bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300'
+          }
+        ]
+      });
+
+      // Default CTA section
+      await storage.upsertSiteContent({
+        sectionKey: 'cta',
+        title: 'Call to Action',
+        content: {
+          title: "Let's Build Together",
+          description: 'Always excited to discuss product strategy, share insights, and collaborate on innovative challenges that shape the future of technology.',
+          primaryButtonText: 'Start a Conversation',
+          primaryButtonHref: '/chat',
+          secondaryButtonText: 'Send Email',
+          secondaryButtonEmail: 'mattdpeterson@gmail.com'
+        }
+      });
+
+      res.json({ message: "Site content initialized successfully", count: 3 });
+    } catch (error) {
+      console.error("Error initializing site content:", error);
+      res.status(500).json({ message: "Failed to initialize site content" });
+    }
+  });
+
   // Admin-only: update site content
   app.put('/api/site-content/:sectionKey', async (req: any, res) => {
     try {
