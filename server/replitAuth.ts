@@ -39,17 +39,17 @@ export function getSession() {
 
   // Set secure cookie settings based on environment
   const isProduction = process.env.NODE_ENV === 'production';
-  const trustProxy = process.env.TRUST_PROXY === 'true' || isProduction;
 
   return session({
     secret: sessionSecret || 'dev-secret-key-please-change',
     store: sessionStore,
     resave: false,
     saveUninitialized: false,
+    proxy: isProduction, // Trust the reverse proxy in production
     cookie: {
       httpOnly: true,
-      secure: trustProxy, // Use secure cookies when behind proxy/HTTPS
-      sameSite: 'lax', // Protect against CSRF
+      secure: isProduction, // Use secure cookies in production (HTTPS)
+      sameSite: isProduction ? 'none' : 'lax', // 'none' required for cross-site cookies in production
       maxAge: sessionTtl,
     },
   });
