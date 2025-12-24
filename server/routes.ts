@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
 import { insertContentSchema, insertJobApplicationSchema, insertSiteContentSchema } from "@shared/schema";
 import { ZodError } from "zod";
+import bcrypt from "bcrypt";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -242,34 +243,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin login route with hardcoded credentials
+  // Admin login route - authenticates against database with hashed password
   app.post('/api/admin/login', async (req, res) => {
     try {
       const { email, password } = req.body;
       
-      // Hardcoded admin credentials as requested
-      const ADMIN_EMAIL = 'mattdpeterson@gmail.com';
-      const ADMIN_PASSWORD = 'Meivnt49Fupiruh8';
-      
-      if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-        // Set admin session
-        (req as any).session.isAdmin = true;
-        (req as any).session.adminEmail = email;
-        
-        res.json({ 
-          success: true, 
-          message: "Admin login successful",
-          redirectTo: "/admin/settings"
+      if (!email || !password) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Email and password are required" 
         });
-      } else {
-        res.status(401).json({ 
+      }
+      
+      // Look up admin user in database
+      const adminUser = await storage.getAdminUserByEmail(email);
+      
+      if (!adminUser) {
+        return res.status(401).json({ 
           success: false, 
           message: "Invalid admin credentials" 
         });
       }
+      
+      // Verify password using bcrypt
+      const isValidPassword = await bcrypt.compare(password, adminUser.passwordHash);
+      
+      if (!isValidPassword) {
+        return res.status(401).json({ 
+          success: false, 
+          message: "Invalid admin credentials" 
+        });
+      }
+      
+      // Set admin session
+      (req as any).session.isAdmin = true;
+      (req as any).session.adminEmail = email;
+      
+      res.json({ 
+        success: true, 
+        message: "Admin login successful",
+        redirectTo: "/admin/settings"
+      });
     } catch (error) {
       console.error("Error during admin login:", error);
       res.status(500).json({ message: "Admin login failed" });
+    }
+  });
+
+  // Initialize admin user (run once to seed the database)
+  app.post('/api/admin/init', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
+      
+      // Check if admin already exists
+      const existingAdmin = await storage.getAdminUserByEmail(email);
+      if (existingAdmin) {
+        return res.json({ message: "Admin user already exists", email });
+      }
+      
+      // Hash the password with bcrypt
+      const saltRounds = 10;
+      const passwordHash = await bcrypt.hash(password, saltRounds);
+      
+      // Create the admin user
+      const admin = await storage.createAdminUser({ email, passwordHash });
+      
+      res.json({ message: "Admin user created successfully", email: admin.email });
+    } catch (error) {
+      console.error("Error initializing admin user:", error);
+      res.status(500).json({ message: "Failed to initialize admin user" });
     }
   });
 
