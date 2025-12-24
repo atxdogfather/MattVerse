@@ -104,6 +104,15 @@ export const siteContent = pgTable("site_content", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Admin users for secure authentication
+export const adminUsers = pgTable("admin_users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").notNull().unique(),
+  passwordHash: varchar("password_hash").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Database Relations
 export const usersRelations = relations(users, ({ many }) => ({
   profile: many(profile),
@@ -140,6 +149,7 @@ export const insertContentSchema = createInsertSchema(content).omit({ id: true, 
 export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
 export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true, userId: true, createdAt: true, updatedAt: true });
 export const insertSiteContentSchema = createInsertSchema(siteContent).omit({ id: true, updatedAt: true });
+export const insertAdminUserSchema = createInsertSchema(adminUsers).omit({ id: true, createdAt: true, updatedAt: true });
 
 // Authentication schemas
 export const insertUserSchema = createInsertSchema(users).omit({ createdAt: true, updatedAt: true });
@@ -157,6 +167,8 @@ export type Conversation = typeof conversations.$inferSelect;
 export type InsertConversation = z.infer<typeof insertConversationSchema>;
 export type SiteContent = typeof siteContent.$inferSelect;
 export type InsertSiteContent = z.infer<typeof insertSiteContentSchema>;
+export type AdminUser = typeof adminUsers.$inferSelect;
+export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
 
 // Content section types for type safety
 export interface HeroContent {
