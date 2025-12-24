@@ -275,9 +275,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Set admin session
+      // Set admin session and explicitly save
       (req as any).session.isAdmin = true;
       (req as any).session.adminEmail = email;
+      
+      // Explicitly save session to ensure it persists
+      await new Promise<void>((resolve, reject) => {
+        (req as any).session.save((err: any) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
       
       res.json({ 
         success: true, 
@@ -309,6 +317,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (session) {
       session.isAdmin = false;
       session.adminEmail = null;
+      
+      // Explicitly save session
+      await new Promise<void>((resolve, reject) => {
+        session.save((err: any) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      });
     }
     res.json({ success: true, message: "Logged out successfully" });
   });
