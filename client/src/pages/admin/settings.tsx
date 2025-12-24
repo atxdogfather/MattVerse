@@ -2,14 +2,20 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
-import { User, Mail, Shield, Database, Server, Palette } from "lucide-react"
-import { useQuery } from "@tanstack/react-query"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { User, Mail, Shield, Database, Server, Palette, FileEdit, Save, Loader2 } from "lucide-react"
+import { useQuery, useMutation } from "@tanstack/react-query"
+import { queryClient, apiRequest } from "@/lib/queryClient"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { useToast } from "@/hooks/use-toast"
+import { useState, useEffect } from "react"
+import type { HeroContent, CTAContent, QuickAction } from "@shared/schema"
 
-interface User {
+interface UserType {
   id: string
   email: string
   firstName: string
@@ -17,10 +23,109 @@ interface User {
   profileImageUrl?: string | null
 }
 
+interface SiteContentSection {
+  id: string
+  sectionKey: string
+  title: string
+  content: unknown
+  updatedAt: string
+}
+
 export default function Settings() {
+  const { toast } = useToast()
+  
   // Fetch current user info
-  const { data: user, isLoading } = useQuery<User>({
+  const { data: user, isLoading } = useQuery<UserType>({
     queryKey: ['/api/auth/user'],
+  })
+
+  // Fetch site content
+  const { data: siteContent, isLoading: contentLoading } = useQuery<SiteContentSection[]>({
+    queryKey: ['/api/site-content'],
+  })
+
+  // Local state for editing
+  const [heroData, setHeroData] = useState<HeroContent>({
+    name: '',
+    badge: '',
+    tagline: '',
+    bio: '',
+    email: '',
+    phone: '',
+    linkedinUrl: ''
+  })
+
+  const [ctaData, setCtaData] = useState<CTAContent>({
+    title: '',
+    description: '',
+    primaryButtonText: '',
+    primaryButtonHref: '',
+    secondaryButtonText: '',
+    secondaryButtonEmail: ''
+  })
+
+  const [quickActions, setQuickActions] = useState<QuickAction[]>([])
+
+  // Populate form data when site content loads
+  useEffect(() => {
+    if (siteContent) {
+      const hero = siteContent.find(s => s.sectionKey === 'hero')
+      const cta = siteContent.find(s => s.sectionKey === 'cta')
+      const actions = siteContent.find(s => s.sectionKey === 'quick_actions')
+      
+      if (hero?.content) setHeroData(hero.content as HeroContent)
+      if (cta?.content) setCtaData(cta.content as CTAContent)
+      if (actions?.content) setQuickActions(actions.content as QuickAction[])
+    }
+  }, [siteContent])
+
+  // Mutation for saving content
+  const saveHeroMutation = useMutation({
+    mutationFn: async (data: HeroContent) => {
+      return await apiRequest('PUT', '/api/site-content/hero', {
+        title: 'Hero Section',
+        content: data
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-content'] })
+      toast({ title: "Hero section saved", description: "Your changes have been saved." })
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to save hero section. Make sure you're logged in as admin.", variant: "destructive" })
+    }
+  })
+
+  const saveCtaMutation = useMutation({
+    mutationFn: async (data: CTAContent) => {
+      return await apiRequest('PUT', '/api/site-content/cta', {
+        title: 'Call to Action',
+        content: data
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-content'] })
+      toast({ title: "CTA section saved", description: "Your changes have been saved." })
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to save CTA section. Make sure you're logged in as admin.", variant: "destructive" })
+    }
+  })
+
+  const saveQuickActionsMutation = useMutation({
+    mutationFn: async (data: QuickAction[]) => {
+      return await apiRequest('PUT', '/api/site-content/quick_actions', {
+        title: 'Quick Actions',
+        content: data
+      })
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-content'] })
+      toast({ title: "Quick actions saved", description: "Your changes have been saved." })
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to save quick actions. Make sure you're logged in as admin.", variant: "destructive" })
+    }
   })
 
   const systemInfo = {
@@ -156,6 +261,275 @@ export default function Settings() {
                 </Badge>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Site Content Management */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileEdit className="w-5 h-5" />
+              Site Content Management
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {contentLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin" />
+              </div>
+            ) : (
+              <Tabs defaultValue="hero" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="hero" data-testid="tab-hero">Hero</TabsTrigger>
+                  <TabsTrigger value="quick-actions" data-testid="tab-quick-actions">Quick Actions</TabsTrigger>
+                  <TabsTrigger value="cta" data-testid="tab-cta">CTA</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="hero" className="space-y-4 mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="hero-name">Name</Label>
+                      <Input
+                        id="hero-name"
+                        value={heroData.name}
+                        onChange={(e) => setHeroData({ ...heroData, name: e.target.value })}
+                        placeholder="Your name"
+                        data-testid="input-hero-name"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="hero-badge">Badge/Title</Label>
+                      <Input
+                        id="hero-badge"
+                        value={heroData.badge}
+                        onChange={(e) => setHeroData({ ...heroData, badge: e.target.value })}
+                        placeholder="Current role"
+                        data-testid="input-hero-badge"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="hero-tagline">Tagline</Label>
+                    <Input
+                      id="hero-tagline"
+                      value={heroData.tagline}
+                      onChange={(e) => setHeroData({ ...heroData, tagline: e.target.value })}
+                      placeholder="Your professional tagline"
+                      data-testid="input-hero-tagline"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="hero-bio">Bio</Label>
+                    <Textarea
+                      id="hero-bio"
+                      value={heroData.bio}
+                      onChange={(e) => setHeroData({ ...heroData, bio: e.target.value })}
+                      placeholder="Your professional bio"
+                      rows={4}
+                      data-testid="input-hero-bio"
+                    />
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor="hero-email">Email</Label>
+                      <Input
+                        id="hero-email"
+                        type="email"
+                        value={heroData.email}
+                        onChange={(e) => setHeroData({ ...heroData, email: e.target.value })}
+                        placeholder="your@email.com"
+                        data-testid="input-hero-email"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="hero-phone">Phone</Label>
+                      <Input
+                        id="hero-phone"
+                        value={heroData.phone}
+                        onChange={(e) => setHeroData({ ...heroData, phone: e.target.value })}
+                        placeholder="555-555-5555"
+                        data-testid="input-hero-phone"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="hero-linkedin">LinkedIn URL</Label>
+                      <Input
+                        id="hero-linkedin"
+                        value={heroData.linkedinUrl}
+                        onChange={(e) => setHeroData({ ...heroData, linkedinUrl: e.target.value })}
+                        placeholder="https://linkedin.com/in/..."
+                        data-testid="input-hero-linkedin"
+                      />
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    onClick={() => saveHeroMutation.mutate(heroData)}
+                    disabled={saveHeroMutation.isPending}
+                    data-testid="button-save-hero"
+                  >
+                    {saveHeroMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
+                    Save Hero Section
+                  </Button>
+                </TabsContent>
+
+                <TabsContent value="quick-actions" className="space-y-4 mt-4">
+                  {quickActions.map((action, index) => (
+                    <Card key={index} className="p-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label>Title</Label>
+                          <Input
+                            value={action.title}
+                            onChange={(e) => {
+                              const updated = [...quickActions]
+                              updated[index] = { ...action, title: e.target.value }
+                              setQuickActions(updated)
+                            }}
+                            data-testid={`input-action-title-${index}`}
+                          />
+                        </div>
+                        <div>
+                          <Label>Link (href)</Label>
+                          <Input
+                            value={action.href}
+                            onChange={(e) => {
+                              const updated = [...quickActions]
+                              updated[index] = { ...action, href: e.target.value }
+                              setQuickActions(updated)
+                            }}
+                            data-testid={`input-action-href-${index}`}
+                          />
+                        </div>
+                      </div>
+                      <div className="mt-2">
+                        <Label>Description</Label>
+                        <Input
+                          value={action.description}
+                          onChange={(e) => {
+                            const updated = [...quickActions]
+                            updated[index] = { ...action, description: e.target.value }
+                            setQuickActions(updated)
+                          }}
+                          data-testid={`input-action-description-${index}`}
+                        />
+                      </div>
+                    </Card>
+                  ))}
+                  
+                  <Button 
+                    onClick={() => saveQuickActionsMutation.mutate(quickActions)}
+                    disabled={saveQuickActionsMutation.isPending}
+                    data-testid="button-save-quick-actions"
+                  >
+                    {saveQuickActionsMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
+                    Save Quick Actions
+                  </Button>
+                </TabsContent>
+
+                <TabsContent value="cta" className="space-y-4 mt-4">
+                  <div>
+                    <Label htmlFor="cta-title">Title</Label>
+                    <Input
+                      id="cta-title"
+                      value={ctaData.title}
+                      onChange={(e) => setCtaData({ ...ctaData, title: e.target.value })}
+                      placeholder="Call to action title"
+                      data-testid="input-cta-title"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="cta-description">Description</Label>
+                    <Textarea
+                      id="cta-description"
+                      value={ctaData.description}
+                      onChange={(e) => setCtaData({ ...ctaData, description: e.target.value })}
+                      placeholder="Call to action description"
+                      rows={3}
+                      data-testid="input-cta-description"
+                    />
+                  </div>
+                  
+                  <Separator />
+                  <h4 className="font-medium">Primary Button</h4>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="cta-primary-text">Button Text</Label>
+                      <Input
+                        id="cta-primary-text"
+                        value={ctaData.primaryButtonText}
+                        onChange={(e) => setCtaData({ ...ctaData, primaryButtonText: e.target.value })}
+                        placeholder="Start a Conversation"
+                        data-testid="input-cta-primary-text"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="cta-primary-href">Button Link</Label>
+                      <Input
+                        id="cta-primary-href"
+                        value={ctaData.primaryButtonHref}
+                        onChange={(e) => setCtaData({ ...ctaData, primaryButtonHref: e.target.value })}
+                        placeholder="/chat"
+                        data-testid="input-cta-primary-href"
+                      />
+                    </div>
+                  </div>
+                  
+                  <Separator />
+                  <h4 className="font-medium">Secondary Button</h4>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="cta-secondary-text">Button Text</Label>
+                      <Input
+                        id="cta-secondary-text"
+                        value={ctaData.secondaryButtonText}
+                        onChange={(e) => setCtaData({ ...ctaData, secondaryButtonText: e.target.value })}
+                        placeholder="Send Email"
+                        data-testid="input-cta-secondary-text"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="cta-secondary-email">Email Address</Label>
+                      <Input
+                        id="cta-secondary-email"
+                        type="email"
+                        value={ctaData.secondaryButtonEmail}
+                        onChange={(e) => setCtaData({ ...ctaData, secondaryButtonEmail: e.target.value })}
+                        placeholder="your@email.com"
+                        data-testid="input-cta-secondary-email"
+                      />
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    onClick={() => saveCtaMutation.mutate(ctaData)}
+                    disabled={saveCtaMutation.isPending}
+                    data-testid="button-save-cta"
+                  >
+                    {saveCtaMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4 mr-2" />
+                    )}
+                    Save CTA Section
+                  </Button>
+                </TabsContent>
+              </Tabs>
+            )}
           </CardContent>
         </Card>
 
