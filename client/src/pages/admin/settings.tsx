@@ -23,6 +23,11 @@ interface UserType {
   profileImageUrl?: string | null
 }
 
+interface AdminSession {
+  isAdmin: boolean
+  email?: string
+}
+
 interface SiteContentSection {
   id: string
   sectionKey: string
@@ -34,9 +39,14 @@ interface SiteContentSection {
 export default function Settings() {
   const { toast } = useToast()
   
-  // Fetch current user info
+  // Fetch current user info (Replit auth)
   const { data: user, isLoading } = useQuery<UserType>({
     queryKey: ['/api/auth/user'],
+  })
+
+  // Fetch admin session status
+  const { data: adminSession } = useQuery<AdminSession>({
+    queryKey: ['/api/admin/session'],
   })
 
   // Fetch site content
@@ -206,6 +216,32 @@ export default function Settings() {
                   />
                 </div>
               </div>
+            ) : adminSession?.isAdmin ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="admin-email">Admin Email</Label>
+                  <Input 
+                    id="admin-email" 
+                    value={adminSession.email || ''} 
+                    disabled 
+                    className="bg-muted"
+                    data-testid="input-admin-email"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Logged in as admin
+                  </p>
+                </div>
+                <div>
+                  <Label htmlFor="role">Role</Label>
+                  <Input 
+                    id="role" 
+                    value="Site Administrator" 
+                    disabled 
+                    className="bg-muted"
+                    data-testid="input-role"
+                  />
+                </div>
+              </div>
             ) : (
               <div className="text-center py-8">
                 <Shield className="w-12 h-12 mx-auto text-muted-foreground mb-2" />
@@ -234,8 +270,8 @@ export default function Settings() {
                   Access to content management and job tracking
                 </p>
               </div>
-              <Badge variant={user?.email === 'mattdpeterson@gmail.com' ? 'default' : 'secondary'}>
-                {user?.email === 'mattdpeterson@gmail.com' ? 'Granted' : 'Restricted'}
+              <Badge variant={adminSession?.isAdmin ? 'default' : 'secondary'}>
+                {adminSession?.isAdmin ? 'Granted' : 'Restricted'}
               </Badge>
             </div>
             
@@ -244,20 +280,20 @@ export default function Settings() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm">Content Management</span>
-                <Badge variant={user ? 'default' : 'secondary'}>
-                  {user ? 'Enabled' : 'Disabled'}
+                <Badge variant={adminSession?.isAdmin ? 'default' : 'secondary'}>
+                  {adminSession?.isAdmin ? 'Enabled' : 'Disabled'}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm">Job Tracker</span>
-                <Badge variant={user ? 'default' : 'secondary'}>
-                  {user ? 'Enabled' : 'Disabled'}
+                <Badge variant={adminSession?.isAdmin ? 'default' : 'secondary'}>
+                  {adminSession?.isAdmin ? 'Enabled' : 'Disabled'}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm">System Settings</span>
-                <Badge variant={user ? 'default' : 'secondary'}>
-                  {user ? 'Enabled' : 'Disabled'}
+                <Badge variant={adminSession?.isAdmin ? 'default' : 'secondary'}>
+                  {adminSession?.isAdmin ? 'Enabled' : 'Disabled'}
                 </Badge>
               </div>
             </div>

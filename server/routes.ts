@@ -290,6 +290,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check admin session status
+  app.get('/api/admin/session', async (req, res) => {
+    const session = (req as any).session;
+    if (session?.isAdmin && session?.adminEmail) {
+      res.json({ 
+        isAdmin: true, 
+        email: session.adminEmail 
+      });
+    } else {
+      res.json({ isAdmin: false });
+    }
+  });
+
+  // Admin logout
+  app.post('/api/admin/logout', async (req, res) => {
+    const session = (req as any).session;
+    if (session) {
+      session.isAdmin = false;
+      session.adminEmail = null;
+    }
+    res.json({ success: true, message: "Logged out successfully" });
+  });
+
   // Initialize admin user (run once to seed the database)
   app.post('/api/admin/init', async (req, res) => {
     try {
