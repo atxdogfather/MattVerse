@@ -7,10 +7,13 @@ import {
   type InsertJobApplication,
   type SiteContent,
   type InsertSiteContent,
+  type AdminUser,
+  type InsertAdminUser,
   users,
   content,
   jobApplications,
-  siteContent
+  siteContent,
+  adminUsers
 } from "@shared/schema";
 import { db, withUserContext, withAdminContext } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -38,6 +41,10 @@ export interface IStorage {
   getSiteContent(sectionKey: string): Promise<SiteContent | undefined>;
   getAllSiteContent(): Promise<SiteContent[]>;
   upsertSiteContent(data: InsertSiteContent): Promise<SiteContent>;
+  
+  // Admin user operations
+  getAdminUserByEmail(email: string): Promise<AdminUser | undefined>;
+  createAdminUser(data: InsertAdminUser): Promise<AdminUser>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -184,6 +191,27 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return result;
+  }
+
+  // Admin user operations
+  async getAdminUserByEmail(email: string): Promise<AdminUser | undefined> {
+    const [admin] = await db.select().from(adminUsers).where(eq(adminUsers.email, email));
+    return admin || undefined;
+  }
+
+  async createAdminUser(data: InsertAdminUser): Promise<AdminUser> {
+    const [admin] = await db
+      .insert(adminUsers)
+      .values(data)
+      .onConflictDoUpdate({
+        target: adminUsers.email,
+        set: {
+          passwordHash: data.passwordHash,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return admin;
   }
 }
 
