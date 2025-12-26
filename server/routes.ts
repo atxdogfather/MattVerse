@@ -245,33 +245,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Admin login route - authenticates against database with hashed password
   app.post('/api/admin/login', async (req, res) => {
+    const debugInfo: any = {};
+    
     try {
       const { email, password } = req.body;
+      
+      // DEBUG: Capture environment and request info
+      debugInfo.env = {
+        NODE_ENV: process.env.NODE_ENV,
+        hasSession: !!(req as any).session,
+        sessionID: (req as any).session?.id,
+        xForwardedProto: req.headers['x-forwarded-proto'],
+        secure: req.secure,
+      };
+      console.log('[ADMIN LOGIN DEBUG]', debugInfo.env);
       
       if (!email || !password) {
         return res.status(400).json({ 
           success: false, 
-          message: "Email and password are required" 
+          message: "Email and password are required",
+          debug: debugInfo
         });
       }
       
       // Look up admin user in database
       const adminUser = await storage.getAdminUserByEmail(email);
+      debugInfo.userLookup = { found: !!adminUser, email };
+      console.log('[ADMIN LOGIN DEBUG] User lookup:', debugInfo.userLookup);
       
       if (!adminUser) {
         return res.status(401).json({ 
           success: false, 
-          message: "Invalid admin credentials" 
+          message: "Invalid admin credentials",
+          debug: debugInfo
         });
       }
       
       // Verify password using bcrypt
       const isValidPassword = await bcrypt.compare(password, adminUser.passwordHash);
+      debugInfo.passwordCheck = { isValid: isValidPassword };
+      console.log('[ADMIN LOGIN DEBUG] Password check:', debugInfo.passwordCheck);
       
       if (!isValidPassword) {
         return res.status(401).json({ 
           success: false, 
-          message: "Invalid admin credentials" 
+          message: "Invalid admin credentials",
+          debug: debugInfo
         });
       }
       
@@ -279,22 +298,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       (req as any).session.isAdmin = true;
       (req as any).session.adminEmail = email;
       
+      debugInfo.sessionBeforeSave = {
+        sessionID: (req as any).session.id,
+        isAdmin: (req as any).session.isAdmin,
+        adminEmail: (req as any).session.adminEmail
+      };
+      console.log('[ADMIN LOGIN DEBUG] Session before save:', debugInfo.sessionBeforeSave);
+      
       // Explicitly save session to ensure it persists
+      let saveError: any = null;
       await new Promise<void>((resolve, reject) => {
         (req as any).session.save((err: any) => {
-          if (err) reject(err);
-          else resolve();
+          if (err) {
+            saveError = err;
+            console.error('[ADMIN LOGIN DEBUG] Session save error:', err);
+            reject(err);
+          } else {
+            console.log('[ADMIN LOGIN DEBUG] Session saved successfully');
+            resolve();
+          }
         });
       });
+      
+      debugInfo.sessionSaved = true;
       
       res.json({ 
         success: true, 
         message: "Admin login successful",
-        redirectTo: "/admin/settings"
+        redirectTo: "/admin/settings",
+        debug: debugInfo
       });
-    } catch (error) {
-      console.error("Error during admin login:", error);
-      res.status(500).json({ message: "Admin login failed" });
+    } catch (error: any) {
+      console.error("[ADMIN LOGIN DEBUG] Error during admin login:", error);
+      debugInfo.error = error?.message || String(error);
+      res.status(500).json({ message: "Admin login failed", debug: debugInfo });
     }
   });
 
@@ -306,13 +343,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.set('Expires', '0');
     
     const session = (req as any).session;
+    
+    // DEBUG: Capture session check info
+    const debugInfo = {
+      NODE_ENV: process.env.NODE_ENV,
+      hasSession: !!session,
+      sessionID: session?.id,
+      isAdmin: session?.isAdmin,
+      adminEmail: session?.adminEmail,
+      hasCookie: !!req.headers.cookie,
+    };
+    console.log('[ADMIN SESSION DEBUG]', debugInfo);
+    
     if (session?.isAdmin && session?.adminEmail) {
       res.json({ 
         isAdmin: true, 
-        email: session.adminEmail 
+        email: session.adminEmail,
+        debug: debugInfo
       });
     } else {
-      res.json({ isAdmin: false });
+      res.json({ isAdmin: false, debug: debugInfo });
     }
   });
 
