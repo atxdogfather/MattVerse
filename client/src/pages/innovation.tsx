@@ -1,9 +1,9 @@
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Calendar, Clock, ArrowRight, Lightbulb, Cpu, TrendingUp } from "lucide-react"
 import { Link } from "wouter"
-import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { Content } from "@shared/schema"
 
@@ -43,7 +43,7 @@ const transformContentToProject = (content: Content) => {
     excerpt: content.excerpt || content.content.substring(0, 200) + '...',
     category: getInnovationCategory(content.tags),
     tags: content.tags || [],
-    publishedAt: content.createdAt.toISOString().split('T')[0],
+    publishedAt: content.createdAt ? content.createdAt.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
     readTime: estimateReadTime(content.content),
     status: getProjectStatus(content.tags)
   }
@@ -83,6 +83,10 @@ const statusColors = {
 }
 
 export default function Innovation() {
+  useEffect(() => {
+    document.title = "Innovation Lab | Matt Peterson"
+  }, [])
+
   const [selectedCategory, setSelectedCategory] = useState('all')
 
   // Fetch content from backend

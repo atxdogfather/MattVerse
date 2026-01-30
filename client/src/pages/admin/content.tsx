@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -44,6 +44,10 @@ const statusOptions = [
 ]
 
 export default function ContentManager() {
+  useEffect(() => {
+    document.title = "Content Manager | Matt Peterson Admin"
+  }, [])
+
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [editingContent, setEditingContent] = useState<Content | null>(null)
   const { toast } = useToast()

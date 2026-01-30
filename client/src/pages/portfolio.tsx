@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { PortfolioGrid } from "@/components/portfolio-grid"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -83,6 +84,10 @@ const detailedProjects = [
 ]
 
 export default function Portfolio() {
+  useEffect(() => {
+    document.title = "Portfolio | Matt Peterson"
+  }, [])
+
   const handleViewProject = (link: string) => {
     console.log(`Viewing project: ${link}`)
     // TODO: Navigate to detailed case study or external link

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -80,6 +80,10 @@ const contentTypes = [
 ]
 
 export default function Blog() {
+  useEffect(() => {
+    document.title = "Blog | Matt Peterson"
+  }, [])
+
   const [posts] = useState<BlogPost[]>(mockPosts)
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedType, setSelectedType] = useState('all')

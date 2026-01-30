@@ -37,6 +37,10 @@ interface SiteContentSection {
 }
 
 export default function Settings() {
+  useEffect(() => {
+    document.title = "Settings | Matt Peterson Admin"
+  }, [])
+
   const { toast } = useToast()
   
   // Fetch current user info (Replit auth)

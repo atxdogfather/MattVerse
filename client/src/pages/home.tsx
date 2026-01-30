@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { HeroSection } from "@/components/hero-section"
 import { PortfolioGrid } from "@/components/portfolio-grid"
 import { LatestBlogPosts } from "@/components/latest-blog-posts"
@@ -22,6 +23,10 @@ interface SiteContentSection<T = unknown> {
 }
 
 export default function Home() {
+  useEffect(() => {
+    document.title = "Matt Peterson | Product-Led Operations Executive"
+  }, [])
+
   const { data: quickActionsData, isLoading: actionsLoading } = useQuery<SiteContentSection<QuickAction[]>>({
     queryKey: ['/api/site-content', 'quick_actions'],
   })

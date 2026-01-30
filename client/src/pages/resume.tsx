@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -168,6 +169,10 @@ const previousRoles = [
 const additionalExperience = "Additional 12+ years progressive experience in product development and technical leadership, including authoring US Patent 7016978 (Instant messaging architecture and system for interoperability and presence management)."
 
 export default function Resume() {
+  useEffect(() => {
+    document.title = "Resume | Matt Peterson"
+  }, [])
+
   const handleDownload = () => {
     window.open('/matthew-peterson-resume.pdf', '_blank')
   }
