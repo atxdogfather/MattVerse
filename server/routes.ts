@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
+import { setupAuth, isAuthenticated, isAuthenticatedOrAdmin, isAdmin } from "./replitAuth";
 import { insertContentSchema, insertJobApplicationSchema, insertSiteContentSchema } from "@shared/schema";
 import { ZodError } from "zod";
 import bcrypt from "bcrypt";
@@ -56,7 +56,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/content', isAuthenticated, async (req: any, res) => {
+  app.post('/api/content', isAuthenticatedOrAdmin, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       // Validate request body
@@ -75,7 +75,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put('/api/content/:id', isAuthenticated, async (req: any, res) => {
+  app.put('/api/content/:id', isAuthenticatedOrAdmin, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       // Validate request body (partial update)
@@ -94,7 +94,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/content/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/content/:id', isAuthenticatedOrAdmin, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       await storage.deleteContent(req.params.id, userId);

@@ -272,6 +272,91 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   }
 };
 
+// Middleware that allows either Replit auth OR admin session
+// This is for content routes that admin users should be able to access
+export const isAuthenticatedOrAdmin: RequestHandler = async (req, res, next) => {
+  const session = (req as any).session;
+  
+  // First check: Admin session (database-backed admin login)
+  if (session?.isAdmin && session?.adminEmail) {
+    // Set a mock user for admin session so routes can use req.user
+    (req as any).user = {
+      claims: {
+        sub: `admin-${session.adminEmail}`,
+        email: session.adminEmail,
+      },
+      expires_at: Math.floor(Date.now() / 1000) + 3600
+    };
+    return next();
+  }
+  
+  // Second check: Replit OAuth or dev user
+  const user = req.user as any;
+  
+  // In development, check for OIDC claim overrides first (for testing)
+  if (process.env.NODE_ENV === 'development') {
+    const claimsOverride = req.cookies?.__CLAIMS__OVERRIDE;
+    
+    if (claimsOverride) {
+      try {
+        const overrideClaims = JSON.parse(claimsOverride);
+        
+        if (overrideClaims && overrideClaims.sub) {
+          try {
+            await upsertUser(overrideClaims);
+          } catch (error) {
+            console.warn("Failed to upsert user for OIDC override:", error);
+          }
+          
+          req.user = {
+            claims: overrideClaims,
+            expires_at: Math.floor(Date.now() / 1000) + 3600
+          } as any;
+          return next();
+        }
+      } catch (error) {
+        console.warn("Failed to parse OIDC claim override:", error);
+      }
+    }
+  }
+
+  if (!req.isAuthenticated() || !user?.expires_at) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  // SECURITY: Only allow development user bypass in development environment
+  const isDevelopmentUser = user.claims?.sub === 'dev-user' && user.claims?.email === 'dev@example.com';
+  
+  if (isDevelopmentUser) {
+    if (process.env.NODE_ENV !== 'development') {
+      console.error('🚨 SECURITY: Development user detected in production environment');
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    return next();
+  }
+
+  // For production users, check token expiration
+  const now = Math.floor(Date.now() / 1000);
+  if (now <= user.expires_at) {
+    return next();
+  }
+
+  // Try to refresh token
+  const refreshToken = user.refresh_token;
+  if (!refreshToken) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  try {
+    const config = await getOidcConfig();
+    const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
+    updateUserSession(user, tokenResponse);
+    return next();
+  } catch (error) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+};
+
 // Admin authorization middleware
 export const isAdmin: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
