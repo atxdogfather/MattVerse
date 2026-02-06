@@ -7,8 +7,8 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { AdminGuard } from "@/components/admin-guard";
 
-// Import pages
 import Home from "@/pages/home";
 import Resume from "@/pages/resume";
 import Portfolio from "@/pages/portfolio";
@@ -21,6 +21,14 @@ import AdminLogin from "@/pages/admin/login";
 import Settings from "@/pages/admin/settings";
 import NotFound from "@/pages/not-found";
 
+function ProtectedRoute({ component: Component }: { component: () => JSX.Element }) {
+  return (
+    <AdminGuard>
+      <Component />
+    </AdminGuard>
+  );
+}
+
 function Router() {
   return (
     <Switch>
@@ -30,11 +38,10 @@ function Router() {
       <Route path="/blog" component={Blog} />
       <Route path="/chat" component={Chat} />
       <Route path="/innovation" component={Innovation} />
-      <Route path="/admin/jobs" component={Jobs} />
-      <Route path="/admin/content" component={ContentManager} />
+      <Route path="/admin/jobs">{() => <ProtectedRoute component={Jobs} />}</Route>
+      <Route path="/admin/content">{() => <ProtectedRoute component={ContentManager} />}</Route>
       <Route path="/admin/login" component={AdminLogin} />
-      <Route path="/admin/settings" component={Settings} />
-      {/* Fallback to 404 */}
+      <Route path="/admin/settings">{() => <ProtectedRoute component={Settings} />}</Route>
       <Route component={NotFound} />
     </Switch>
   );
