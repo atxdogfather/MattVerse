@@ -6,17 +6,17 @@ import { Download, ExternalLink, Award, Briefcase, Target, Brain, DollarSign } f
 
 const profileData = {
   name: "Matthew D Peterson",
-  title: "Product-Led Operations Executive | COO / CPO",
+  title: "Product-Led Operations Executive | COO · CPO · Chief Data & AI Officer",
   phone: "404-218-5174",
   email: "mattdpeterson@gmail.com",
   linkedin: "https://www.linkedin.com/in/mattdpeterson/",
-  summary: "Builds operational and product foundations that compound. Digital Turbine grew 23× ($350M → $8B market cap) in the 12 months after departure; AgencyKPI transformed from early-stage to acquisition target under current leadership. Creates clarity of context that aligns teams on the what, why, and how of execution."
+  summary: "Builds operational, product, and data foundations that compound. Digital Turbine grew 23× ($350M → $8B market cap) in the 12 months after departure; guided AgencyKPI from early stage through strategic acquisition of its team and platform assets by ReSource Pro; now building an AI-native data services business inside a market-leading insurance operations firm. Creates clarity of context that aligns teams on the what, why, and how of execution."
 }
 
 const coreStrengths = [
   {
     title: "Operational Efficiency",
-    description: "Transforms Series A/B environments into high-performing engines by bridging product strategy with operational discipline, reducing complexity while increasing velocity.",
+    description: "Transforms growth-stage environments into high-performing engines by bridging product strategy with operational discipline, reducing complexity while increasing velocity.",
     icon: Target
   },
   {
@@ -25,21 +25,42 @@ const coreStrengths = [
     icon: DollarSign
   },
   {
-    title: "AI & Innovation",
-    description: "Builds people and systems in parallel. Champions enterprise-wide AI adoption, utilizing knowledge management systems to feed AI models and accelerate engineering velocity.",
+    title: "AI & Data Strategy",
+    description: "Builds people and systems in parallel. Designs governed knowledge management ecosystems that feed enterprise AI, and AI governance frameworks (NIST AI RMF, ISO/IEC 42001) that make adoption auditable and safe.",
     icon: Brain
   }
 ]
 
 const experiences = [
   {
+    company: "ReSource Pro",
+    position: "Senior Director, Data Services (Business Unit Lead)",
+    startDate: "March 2026",
+    endDate: undefined,
+    location: "Remote",
+    description: "Recruited following the AgencyKPI transaction to conceive and build a new data services business line for a market-leading insurance operations provider. Own strategy, product portfolio, platform architecture, AI governance, and go-to-market for the unit.",
+    sections: [
+      {
+        title: null,
+        achievements: [
+          "Authored the corporate data strategy adopted at CEO level, repositioning four standalone service offerings as a single compounding, federated data asset—resetting data rights, pricing architecture, and sales narrative across the portfolio.",
+          "Took the flagship data product from concept to approved technical design, CEO-approved scope, and field-ready go-to-market in under 90 days, activating the company's existing client-executive channel as first-wave sellers.",
+          "Designed a vendor-neutral, composable data platform reference architecture—validated across the major cloud data ecosystems—with tenant isolation, lineage-on-by-default, and explicit substitution patterns as first principles.",
+          "Built an AI governance and compliance architecture mapped to emerging insurance AI regulation, NIST AI RMF, and ISO/IEC 42001, including an automated agent-based review system that enforces AI risk tiers across the product lifecycle.",
+          "Established a governed knowledge management system—canonical terminology, temporal drift detection, review workflows—as the substrate for AI-assisted strategy, engineering, and GTM execution, compressing months of cross-functional alignment into weeks.",
+          "Converted acquisition-diligence findings and 13 executive customer interviews into a validated market-entry strategy and product portfolio spanning 10 client outcomes and 5 foundation services."
+        ]
+      }
+    ]
+  },
+  {
     company: "AgencyKPI",
     position: "Chief Operating & Product Officer",
     promotedFrom: "Chief Product Officer",
     startDate: "February 2022",
-    endDate: undefined,
+    endDate: "March 2026",
     location: "Remote",
-    description: "Lead 38-person SaaS organization spanning Product, Engineering, Operations, Finance, Customer Success, and RevOps. Full P&L ownership, board reporting, budgeting, and strategic planning.",
+    description: "Led 38-person SaaS organization spanning Product, Engineering, Operations, Finance, Customer Success, and RevOps. Full P&L ownership, board reporting, budgeting, and strategic planning. Tenure culminated in the strategic acquisition of the team and platform assets by ReSource Pro (March 2026).",
     sections: [
       {
         title: "Operational Leadership (COO Scope)",
@@ -85,7 +106,7 @@ const experiences = [
     startDate: "June 2019",
     endDate: "May 2020",
     location: "Austin, TX",
-    description: "Led product development for $130M ARR public company (NASDAQ: APPS), building product management function from 2 to 7 professionals. Established product infrastructure and strategic frameworks that positioned the company for explosive post-tenure growth—market capitalization grew from $350M to $8B within 12 months of departure.",
+    description: "Led product development for $130M ARR public company, building product management function from 2 to 7 professionals. Established product infrastructure and strategic frameworks that positioned the company for explosive post-tenure growth—market capitalization grew from $350M to $8B within 12 months of departure.",
     sections: [
       {
         title: null,
@@ -116,7 +137,7 @@ const experiences = [
   },
   {
     company: "PledgeMusic",
-    position: "Vice President Product and Business Intelligence",
+    position: "VP, Product & Business Intelligence",
     startDate: "June 2016",
     endDate: "July 2017",
     location: "Austin, TX & New York, NY",
@@ -125,8 +146,7 @@ const experiences = [
       {
         title: null,
         achievements: [
-          "Implemented end-to-end business intelligence platform (Tableau, Redshift, Alooma) providing first comprehensive analytics across merged companies.",
-          "Established product governance and executive review processes, refining business models across three integrated platforms."
+          "Implemented end-to-end business intelligence platform (Tableau, Redshift, Alooma) providing first comprehensive analytics across merged companies; established product governance and executive review processes across three integrated platforms."
         ]
       }
     ]
@@ -137,14 +157,13 @@ const experiences = [
     startDate: "November 2011",
     endDate: "June 2016",
     location: "Austin, TX",
-    description: "Founded and led multi-platform music recording and storefront service, raising $2.4M from venture and angel investors. Built team of 15 creating disruptive live concert recording platform. Successfully acquired by PledgeMusic in 2016.",
+    description: "Founded and led multi-platform music recording and storefront service. Built team of 15 creating disruptive live concert recording platform. Successfully acquired by PledgeMusic in 2016.",
     sections: [
       {
         title: null,
         achievements: [
           "Raised $2.4M in seed and Series A funding, managing all investor relations and board communications.",
-          "Led all product development of multi-platform recording and distribution services, executing channel partnerships including major label agreements.",
-          "Negotiated and executed successful company acquisition to PledgeMusic, transitioning to product leadership role."
+          "Led all product development of multi-platform recording and distribution services, executing channel partnerships including major label agreements; negotiated successful acquisition by PledgeMusic, transitioning to product leadership role."
         ]
       }
     ]
@@ -156,17 +175,17 @@ const previousRoles = [
     company: "Saffron Digital",
     position: "Senior Vice President, Americas Region",
     year: "2011",
-    description: "Led Americas P&L and global product development of digital media ecosystems including Beats Music. Directed innovation initiatives and industry evangelism."
+    description: "Led Americas P&L and global product development of digital media ecosystems including Beats Music."
   },
   {
     company: "Samsung Telecommunications America",
     position: "Director, Product Management & Operations",
     years: "2008-2011",
-    description: "Directed US content services product development, launched Samsung Media Hub from concept to market in 6 months, and built team supporting Samsung's premium application ecosystem."
+    description: "Directed US content services product development; launched Samsung Media Hub from concept to market in 6 months."
   }
 ]
 
-const additionalExperience = "Additional 12+ years progressive experience in product development and technical leadership, including authoring US Patent 7016978 (Instant messaging architecture and system for interoperability and presence management)."
+const additionalExperience = "Additional 12+ years in product development and technical leadership, including US Patent 7016978 (instant messaging architecture for interoperability and presence management)."
 
 export default function Resume() {
   useEffect(() => {
