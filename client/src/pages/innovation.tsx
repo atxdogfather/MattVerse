@@ -10,8 +10,8 @@ import type { Content } from "@shared/schema"
 // Helper function to determine innovation category from tags
 const getInnovationCategory = (tags: string[] | null): string => {
   if (!tags) return 'Technology Strategy'
-  if (tags.some(tag => tag.toLowerCase().includes('agencykpi') || tag.toLowerCase().includes('insurtech'))) {
-    return 'AgencyKPI'
+  if (tags.some(tag => tag.toLowerCase().includes('resourcepro') || tag.toLowerCase().includes('resource pro') || tag.toLowerCase().includes('agencykpi') || tag.toLowerCase().includes('insurtech'))) {
+    return 'InsurTech & Data'
   }
   if (tags.some(tag => tag.toLowerCase().includes('ai') || tag.toLowerCase().includes('machine learning') || tag.toLowerCase().includes('nlp'))) {
     return 'AI Experimentations'
@@ -57,10 +57,10 @@ const categories = [
     description: 'All innovation projects and experiments'
   },
   { 
-    name: 'AgencyKPI', 
-    value: 'AgencyKPI', 
+    name: 'InsurTech & Data', 
+    value: 'InsurTech & Data', 
     icon: TrendingUp,
-    description: 'Current work building InsurTech platform'
+    description: 'Data platform, AI governance, and InsurTech work'
   },
   { 
     name: 'AI Experimentations', 
@@ -187,8 +187,8 @@ export default function Innovation() {
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold mb-4" data-testid="page-title">Innovation Lab</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            Exploring the intersection of product strategy, artificial intelligence, and scalable technology solutions. 
-            Currently building the future of InsurTech while experimenting with cutting-edge approaches to data analytics and team scaling.
+            Exploring the intersection of product strategy, artificial intelligence, and scalable technology. 
+            Currently building AI-native data products and governance frameworks at ReSource Pro while sharing insights on operational leadership and emerging technology.
           </p>
         </div>
 

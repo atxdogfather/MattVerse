@@ -18,16 +18,16 @@ export function HeroSection() {
 
   const hero = heroSection?.content || {
     name: 'Matt D. Peterson',
-    badge: 'Chief Product Officer at AgencyKPI',
-    tagline: 'Building the Future of InsurTech & Product Innovation',
-    bio: 'Currently leading product expansion at AgencyKPI, building business intelligence platforms that transform how insurance networks operate.',
+    badge: 'Senior Director, Data Services at ReSource Pro',
+    tagline: 'Building AI-Native Data Products at the Intersection of Insurance & Technology',
+    bio: 'Currently building an AI-native data services business at ReSource Pro, a market-leading insurance operations firm. Passionate about sharing insights on product strategy, AI governance, and scaling technology organizations through clarity of context and operational discipline.',
     email: 'mattdpeterson@gmail.com',
     phone: '404-218-5174',
     linkedinUrl: 'https://www.linkedin.com/in/mattdpeterson/'
   }
 
   const handleDownloadResume = () => {
-    console.log('Download resume triggered')
+    window.open('/matthew-peterson-resume.pdf', '_blank')
   }
 
   const handleViewLinkedIn = () => {

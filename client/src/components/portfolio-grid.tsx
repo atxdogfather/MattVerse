@@ -10,34 +10,45 @@ interface PortfolioItem {
   description: string
   achievements: string[]
   metrics?: string
-  logoUrl?: string
+  link?: string
 }
 
-//todo: remove mock functionality - replace with real data from backend
 const portfolioData: PortfolioItem[] = [
   {
-    company: "AgencyKPI",
-    role: "Chief Product Officer",
-    period: "2022 – Present",
-    description: "Leading product expansion for InsurTech business intelligence platform serving insurance networks and agencies. Platform consolidates data from carriers into interactive dashboards.",
+    company: "ReSource Pro",
+    role: "Senior Director, Data Services",
+    period: "2026 – Present",
+    description: "Building a net-new data services business unit inside a market-leading insurance operations provider — from strategy and platform architecture through AI governance and go-to-market.",
     achievements: [
-      "Leading product development for platform serving 100+ carriers",
-      "Partnering with 9 largest management systems on market",
-      "Implementing consolidated platform strategy with Databricks and Sigma",
-      "Driving tools with up to 70% time-savings on submissions"
+      "Flagship data product from concept to CEO-approved GTM in under 90 days",
+      "Authored corporate data strategy adopted at CEO level across four service lines",
+      "Designed AI governance framework mapped to NIST AI RMF and ISO/IEC 42001"
     ],
-    metrics: "$19.5M Funded"
+    metrics: "90-day launch",
+    link: "https://www.resourcepro.com"
+  },
+  {
+    company: "AgencyKPI",
+    role: "Chief Operating & Product Officer",
+    period: "2022 – 2026",
+    description: "Led 38-person SaaS organization across Product, Engineering, Operations, Finance, and CS. Full P&L ownership. Tenure ended with strategic acquisition of team and platform assets by ReSource Pro.",
+    achievements: [
+      "Reduced monthly burn 56% ($338k → $150k) while extending runway",
+      "Platform serving 100+ carriers with up to 70% time-savings on submissions",
+      "Expanded TAM 4× through new multi-product strategy"
+    ],
+    metrics: "Acquired 2026",
+    link: "https://www.agencykpi.com"
   },
   {
     company: "Digital Turbine",
     role: "Chief Product Officer",
-    period: "06/19 – 5/20",
-    description: "Led team directing product development activities responsible for forecasted $130M ARR.",
+    period: "06/19 – 05/20",
+    description: "Led product development for $130M ARR public company (NASDAQ: APPS), building out the product management function and establishing strategic frameworks for post-tenure growth.",
     achievements: [
-      "Grew revenue by over 20% in first 8 months",
-      "Increased margin by over 25%",
-      "Reorganized Product Team from 2 to 7 Product Managers",
-      "400% increase in Revenue within emerging product line ($1.2M to $5.1M ARR)"
+      "Grew revenue 10% and improved margins 15% within first 8 months",
+      "Scaled emerging product line ARR from $1.2M to $5.1M (425% growth)",
+      "Built product management function from 2 to 7 professionals"
     ],
     metrics: "$130M ARR"
   },
@@ -45,47 +56,28 @@ const portfolioData: PortfolioItem[] = [
     company: "Everfest",
     role: "Vice President of Product and Operations",
     period: "07/17 – 12/18",
-    description: "Managed all internal non-sales and marketing activities for the world's largest festival information platform.",
+    description: "Led all product, engineering, design, customer support, and data acquisition for the world's largest festival information platform.",
     achievements: [
       "Built world's first Festival Ticketing and Loyalty program",
-      "Generated over $100k in incremental ticket sales per festival",
-      "Led multiple partner integrations (TicketMaster, FrontGate Tickets)",
-      "Focused corporate strategy alignment"
+      "Generated $100k+ in incremental ticket sales per festival partner",
+      "Led partner integrations with TicketMaster and FrontGate Tickets"
     ]
   },
   {
     company: "Set.fm",
     role: "Co-Founder & CEO",
     period: "11/11 – 06/16",
-    description: "Created the largest high quality premium live concert recording catalog of any public service.",
+    description: "Founded and led the largest premium live concert recording catalog of any public service. Raised venture capital and grew to a successful acquisition by PledgeMusic in 2016.",
     achievements: [
-      "Raised $2.4M in capital from Venture and Angels Funds",
-      "Led team of 12 across multi-platform development",
-      "Executed Major Label deals and channel contracts",
-      "Completed successful acquisition by PledgeMusic"
+      "Raised $2.4M in seed and Series A funding",
+      "Built team of 15 across product and engineering",
+      "Negotiated and executed successful acquisition by PledgeMusic"
     ],
     metrics: "$2.4M Raised"
-  },
-  {
-    company: "Samsung",
-    role: "Director, Product Management and Operations",
-    period: "10/08 – 5/11",
-    description: "Led all product development efforts for US content services for Samsung Telecommunications America.",
-    achievements: [
-      "Launched Samsung Media Hub mobile video service in 6 months",
-      "Closed contracts with 6 major movie and TV studios",
-      "Ensured service acceptance by every major US carrier",
-      "Deployed best-in-class mobile storefront platform"
-    ]
   }
 ]
 
 export function PortfolioGrid() {
-  const handleViewMore = (company: string) => {
-    console.log(`View more details for ${company}`)
-    // TODO: Navigate to detailed case study page
-  }
-
   return (
     <section className="py-16">
       <div className="max-w-6xl mx-auto px-6">
@@ -94,37 +86,37 @@ export function PortfolioGrid() {
             Professional Experience
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            A track record of building and scaling innovative products that drive significant business growth.
+            A track record of building and scaling products, platforms, and teams that drive measurable business outcomes.
           </p>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {portfolioData.map((item, index) => (
-            <Card 
-              key={item.company} 
+          {portfolioData.map((item) => (
+            <Card
+              key={item.company}
               className="hover-elevate transition-all duration-200"
               data-testid={`card-portfolio-${item.company.toLowerCase().replace(/\s+/g, '-')}`}
             >
               <CardHeader>
-                <div className="flex justify-between items-start mb-2">
+                <div className="flex justify-between items-start gap-2 mb-2">
                   <div>
                     <CardTitle className="text-lg">{item.company}</CardTitle>
                     <CardDescription className="font-medium">{item.role}</CardDescription>
                   </div>
                   {item.metrics && (
-                    <Badge variant="secondary" className="text-xs">
+                    <Badge variant="secondary" className="text-xs shrink-0">
                       {item.metrics}
                     </Badge>
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground">{item.period}</p>
               </CardHeader>
-              
+
               <CardContent>
                 <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
                   {item.description}
                 </p>
-                
+
                 <div className="space-y-2 mb-4">
                   {item.achievements.slice(0, 3).map((achievement, idx) => (
                     <div key={idx} className="flex items-start gap-2 text-xs">
@@ -135,17 +127,30 @@ export function PortfolioGrid() {
                     </div>
                   ))}
                 </div>
-                
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => handleViewMore(item.company)}
-                  className="w-full gap-2"
-                  data-testid={`button-view-${item.company.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  View Details
-                  <ExternalLink className="w-3 h-3" />
-                </Button>
+
+                {item.link ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.open(item.link, '_blank')}
+                    className="w-full gap-2"
+                    data-testid={`button-view-${item.company.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    Visit Site
+                    <ExternalLink className="w-3 h-3" />
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.open('/resume', '_self')}
+                    className="w-full gap-2"
+                    data-testid={`button-view-${item.company.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    View on Resume
+                    <ExternalLink className="w-3 h-3" />
+                  </Button>
+                )}
               </CardContent>
             </Card>
           ))}
