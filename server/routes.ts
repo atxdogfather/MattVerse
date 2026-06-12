@@ -6,9 +6,28 @@ import { insertContentSchema, insertJobApplicationSchema, insertSiteContentSchem
 import { ZodError } from "zod";
 import bcrypt from "bcrypt";
 
+async function seedSiteContent() {
+  await storage.upsertSiteContent({
+    sectionKey: 'hero',
+    title: 'Hero Section',
+    content: {
+      name: 'Matt D. Peterson',
+      badge: 'Senior Director, Data Services at ReSource Pro',
+      tagline: 'Building AI-Native Data Products at the Intersection of Insurance & Technology',
+      bio: 'Currently building an AI-native data services business at ReSource Pro, a market-leading insurance operations firm. Passionate about sharing insights on product strategy, AI governance, and scaling technology organizations through clarity of context and operational discipline.',
+      email: 'mattdpeterson@gmail.com',
+      phone: '404-218-5174',
+      linkedinUrl: 'https://www.linkedin.com/in/mattdpeterson/'
+    }
+  });
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
+
+  // Seed current content on every startup so production stays in sync
+  await seedSiteContent();
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
