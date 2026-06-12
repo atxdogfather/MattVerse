@@ -3,9 +3,8 @@ import { PortfolioGrid } from "@/components/portfolio-grid"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ExternalLink, TrendingUp, Users, DollarSign } from "lucide-react"
+import { ExternalLink, TrendingUp, Users, DollarSign, Zap } from "lucide-react"
 
-//todo: remove mock functionality - replace with real data from backend
 const portfolioStats = [
   {
     label: "Total ARR Managed",
@@ -14,72 +13,96 @@ const portfolioStats = [
     description: "At Digital Turbine"
   },
   {
-    label: "Capital Raised",
-    value: "$2.4M",
-    icon: TrendingUp, 
-    description: "For Set.fm startup"
+    label: "Burn Reduced",
+    value: "56%",
+    icon: TrendingUp,
+    description: "$338k → $150k/mo at AgencyKPI"
   },
   {
     label: "Team Size Led",
     value: "160+",
     icon: Users,
     description: "Across multiple organizations"
+  },
+  {
+    label: "Concept to Market",
+    value: "90 days",
+    icon: Zap,
+    description: "Flagship data product at ReSource Pro"
   }
 ]
 
 const detailedProjects = [
   {
+    title: "Data Services Business Unit",
+    company: "ReSource Pro",
+    period: "2026–Present",
+    description: "Recruited following the AgencyKPI acquisition to conceive and build a net-new data services business line inside a market-leading insurance operations provider. Own strategy, product portfolio, platform architecture, AI governance, and go-to-market.",
+    impact: [
+      "Took flagship data product from concept to CEO-approved scope and field-ready GTM in under 90 days",
+      "Authored corporate data strategy adopted at CEO level, repositioning four standalone offerings as a single federated data asset",
+      "Designed vendor-neutral, composable data platform architecture with tenant isolation and lineage-on-by-default",
+      "Built AI governance framework mapped to NIST AI RMF and ISO/IEC 42001, including automated agent-based risk tier enforcement",
+      "Converted 13 executive customer interviews into validated market-entry strategy spanning 10 client outcomes and 5 foundation services"
+    ],
+    technologies: ["Data Platform Architecture", "AI Governance", "NIST AI RMF", "ISO/IEC 42001", "Knowledge Management", "InsurTech"],
+    link: "https://www.resourcepro.com"
+  },
+  {
     title: "AgencyKPI InsurTech Platform",
     company: "AgencyKPI",
-    period: "2022-Present",
-    description: "Leading product expansion for business intelligence platform that serves insurance networks, independent agencies and insurers, consolidating data from carriers and agency management systems.",
+    period: "2022–2026",
+    description: "Led product and operations for an InsurTech data platform serving insurance networks, independent agencies, and carriers — consolidating data across carriers and agency management systems. Tenure culminated in the strategic acquisition of the team and platform assets by ReSource Pro.",
     impact: [
       "Built platform serving 100+ carriers and wholesalers",
-      "Partnered with 9 largest management systems on the market",
+      "Partnered with 9 of the largest agency management systems on the market",
       "Implemented Databricks and Sigma for interactive embedded analytics",
-      "Achieved up to 70% time-savings on submissions and 95% on M&A data gathering"
+      "Achieved up to 70% time-savings on submissions and 95% on M&A data gathering",
+      "Expanded TAM 4× through new multi-product strategy targeting previously unserved segments",
+      "Strategic acquisition by ReSource Pro (March 2026)"
     ],
-    technologies: ["Business Intelligence", "Data Analytics", "Databricks", "Sigma", "InsurTech"],
+    technologies: ["Business Intelligence", "Data Analytics", "Databricks", "Sigma", "InsurTech", "SaaS"],
     link: "https://www.agencykpi.com"
-  },
-  {
-    title: "Samsung Media Hub Launch",
-    company: "Samsung",
-    period: "2010-2011",
-    description: "Led the complete product development and launch of Samsung's mobile video service from concept to market in just 6 months.",
-    impact: [
-      "Secured contracts with 6 major movie and TV studios",
-      "Achieved acceptance by every major US carrier",
-      "Deployed industry-leading mobile storefront platform"
-    ],
-    technologies: ["Mobile Video", "Content Distribution", "Carrier Integration"],
-    link: "https://www.example.com/samsung-case-study"
-  },
-  {
-    title: "Festival Ticketing Platform",
-    company: "Everfest", 
-    period: "2017-2018",
-    description: "Built the world's first integrated Festival Ticketing and Loyalty program, creating new revenue streams for festival partners.",
-    impact: [
-      "Generated $100k+ incremental ticket sales per festival",
-      "Integrated with TicketMaster and FrontGate systems",
-      "Created comprehensive loyalty and rewards system"
-    ],
-    technologies: ["Ticketing Systems", "Loyalty Programs", "Partner APIs"],
-    link: "https://www.example.com/everfest-case-study"
   },
   {
     title: "Live Music Recording Platform",
     company: "Set.fm",
-    period: "2011-2016", 
-    description: "Co-founded and built the largest premium live concert recording catalog, serving thousands of artists and consumers.",
+    period: "2011–2016",
+    description: "Co-founded and built the largest premium live concert recording catalog, serving thousands of artists and consumers. Raised venture capital and grew the business to a successful acquisition by PledgeMusic in 2016.",
     impact: [
-      "Raised $2.4M from VCs and angel investors",
-      "Built team of 12 across product and engineering",
+      "Raised $2.4M in seed and Series A funding",
+      "Built team of 15 across product and engineering",
+      "Executed major label channel partnerships",
       "Successfully acquired by PledgeMusic"
     ],
-    technologies: ["Audio Processing", "Digital Distribution", "Artist Platforms"],
-    link: "https://www.example.com/setfm-case-study"
+    technologies: ["Audio Processing", "Digital Distribution", "Artist Platforms", "Mobile"],
+    link: null
+  },
+  {
+    title: "Samsung Media Hub",
+    company: "Samsung",
+    period: "2010–2011",
+    description: "Led the complete product development and launch of Samsung's mobile video service from concept to market in just 6 months — securing studio content deals and carrier acceptance across the US.",
+    impact: [
+      "Secured contracts with 6 major movie and TV studios",
+      "Achieved acceptance by every major US carrier",
+      "Delivered concept to market in 6 months"
+    ],
+    technologies: ["Mobile Video", "Content Distribution", "Carrier Integration"],
+    link: null
+  },
+  {
+    title: "Festival Ticketing & Loyalty Platform",
+    company: "Everfest",
+    period: "2017–2018",
+    description: "Built the world's first integrated festival ticketing and loyalty program, creating new incremental revenue streams for festival partners while deeply integrating with existing ticketing infrastructure.",
+    impact: [
+      "Generated $100k+ incremental ticket sales per festival partner",
+      "Integrated with TicketMaster and FrontGate systems",
+      "Created comprehensive loyalty and rewards system"
+    ],
+    technologies: ["Ticketing Systems", "Loyalty Programs", "Partner APIs"],
+    link: null
   }
 ]
 
@@ -88,24 +111,19 @@ export default function Portfolio() {
     document.title = "Portfolio | Matt Peterson"
   }, [])
 
-  const handleViewProject = (link: string) => {
-    console.log(`Viewing project: ${link}`)
-    // TODO: Navigate to detailed case study or external link
-  }
-
   return (
     <div className="max-w-6xl mx-auto px-6 py-8">
       {/* Header */}
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold mb-4">Portfolio & Case Studies</h1>
         <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-          A comprehensive look at the products and platforms I've built, 
-          the teams I've led, and the business impact achieved across different industries.
+          A look at the products and platforms I've built, the teams I've led, 
+          and the business impact achieved across different industries.
         </p>
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
         {portfolioStats.map((stat, index) => (
           <Card key={index} className="text-center">
             <CardContent className="pt-6">
@@ -113,8 +131,8 @@ export default function Portfolio() {
                 <stat.icon className="w-6 h-6 text-primary" />
               </div>
               <div className="text-2xl font-bold mb-1">{stat.value}</div>
-              <div className="font-medium mb-1">{stat.label}</div>
-              <div className="text-sm text-muted-foreground">{stat.description}</div>
+              <div className="font-medium mb-1 text-sm">{stat.label}</div>
+              <div className="text-xs text-muted-foreground">{stat.description}</div>
             </CardContent>
           </Card>
         ))}
@@ -136,7 +154,7 @@ export default function Portfolio() {
           {detailedProjects.map((project, index) => (
             <Card key={index} className="hover-elevate transition-all duration-200">
               <CardHeader>
-                <div className="flex justify-between items-start">
+                <div className="flex flex-wrap justify-between items-start gap-3">
                   <div>
                     <CardTitle className="text-xl mb-2">{project.title}</CardTitle>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -145,24 +163,26 @@ export default function Portfolio() {
                       <span>{project.period}</span>
                     </div>
                   </div>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => handleViewProject(project.link)}
-                    className="gap-2"
-                    data-testid={`button-view-${project.title.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    View Details
-                    <ExternalLink className="w-3 h-3" />
-                  </Button>
+                  {project.link && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => window.open(project.link!, '_blank')}
+                      className="gap-2"
+                      data-testid={`button-view-${project.title.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      View Site
+                      <ExternalLink className="w-3 h-3" />
+                    </Button>
+                  )}
                 </div>
               </CardHeader>
-              
+
               <CardContent>
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   {project.description}
                 </p>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <h4 className="font-medium mb-3">Business Impact</h4>
@@ -175,9 +195,9 @@ export default function Portfolio() {
                       ))}
                     </ul>
                   </div>
-                  
+
                   <div>
-                    <h4 className="font-medium mb-3">Technologies</h4>
+                    <h4 className="font-medium mb-3">Technologies & Domains</h4>
                     <div className="flex flex-wrap gap-2">
                       {project.technologies.map((tech, idx) => (
                         <Badge key={idx} variant="secondary" className="text-xs">
@@ -200,12 +220,14 @@ export default function Portfolio() {
           I'm always happy to discuss these projects in detail, share lessons learned, 
           and explore how similar approaches might apply to your challenges.
         </p>
-        <div className="flex justify-center gap-4">
-          <Button className="gap-2">
-            Schedule a Call
+        <div className="flex flex-wrap justify-center gap-4">
+          <Button asChild className="gap-2">
+            <a href="mailto:mattdpeterson@gmail.com">Get in Touch</a>
           </Button>
-          <Button variant="outline">
-            Download Portfolio PDF
+          <Button variant="outline" asChild className="gap-2">
+            <a href="/matthew-peterson-resume.pdf" target="_blank" rel="noopener noreferrer">
+              Download Resume PDF
+            </a>
           </Button>
         </div>
       </section>
